@@ -67,7 +67,9 @@ def create_dashboard(r, streams, report):
     power.set_ylabel('Мощность, кВт')
     fuel.legend(handles=[fuel_line, power_line], fontsize=8, loc='upper right')
 
-    cursors = [ax.axvline(0, color=ORANGE, lw=1) for ax in (profile, fuel)]
+    series = [(line, r['t'], values, False) for line, values in (
+        (height_line, r['agl']), (speed_line, r['speed']*3.6),
+        (fuel_line, r['fuel_kg']), (power_line, r['power_kw']))]
     signal_axes = {}
     signals = list(DASHBOARD_SIGNALS)
     if 'US_DOWN' not in streams and 'LIDAR_DOWN' in streams:
@@ -79,13 +81,23 @@ def create_dashboard(r, streams, report):
         signal_plot(ax, sid, stream, report.get('configuration', {}))
         ax.set_title(ax.get_title(), fontsize=10)
         ax.tick_params(labelsize=8)
-        cursors.append(ax.axvline(0, color=ORANGE, lw=1))
+        if stream is not None and len(stream['t']):
+            values=stream['values'][:,0]
+            values=np.where(stream.get('quality', np.zeros(len(values)))==0,values,np.nan)
+            if sid=='FUEL_FLOW':
+                values=values*3600
+            series.append((ax.lines[0],stream['t'],values,True))
+    points=[]
+    for line,times,values,hold in series:
+        point,=line.axes.plot([],[],'o',color=line.get_color(),mec='white',ms=6,zorder=5)
+        points.append((point,times,values,hold))
+    cursors=[ax.axvline(0,color=ORANGE,lw=1) for ax in (profile,fuel,*signal_axes.values())]
 
     for ax in (profile, fuel):
         ax.set_title(ax.get_title(), fontsize=12)
 
     slider = Slider(fig.add_axes([.12, .085, .50, .025]), 'Маршрут, с',
-                    0, float(r['t'][-1]), valinit=0, valfmt='%0.0f', color=TEAL)
+                    0, np.floor(r['t'][-1]*10)/10, valinit=0, valstep=.1, valfmt='%0.1f', color=TEAL)
     button = Button(fig.add_axes([.70, .075, .14, .045]), 'Пуск / пауза',
                     color='#dbe7ec', hovercolor='#bfd7df')
     reset = Button(fig.add_axes([.86, .075, .10, .045]), 'В начало',
@@ -95,17 +107,25 @@ def create_dashboard(r, streams, report):
     vertical = np.gradient(r['z'], r['t'], edge_order=2 if len(minutes)>2 else 1) if len(minutes)>1 else np.zeros_like(minutes)
 
     def update(t):
-        i = min(np.searchsorted(r['t'], t), len(r['t']) - 1)
-        vehicle.set_data([r['x'][i] / 1000], [r['y'][i] / 1000])
+        state={key:np.interp(t,r['t'],r[key]) for key in ('x','y','speed','agl','fuel_kg','power_kw')}
+        climb=np.interp(t,r['t'],vertical)
+        vehicle.set_data([state['x']/1000],[state['y']/1000])
+        for point,times,values,hold in points:
+            if hold:
+                idx=np.searchsorted(times,t,side='right')-1
+                value=values[idx] if idx>=0 else np.nan
+            else:
+                value=np.interp(t,times,values)
+            point.set_data([t/60],[value])
         for cursor in cursors:
             cursor.set_xdata([t / 60, t / 60])
         info.set_text(
-            f"НА МАРШРУТЕ {t / 60:7.2f} мин\n"
-            f"ПО ПУТИ     {r['speed'][i] * 3.6:7.1f} км/ч\n"
-            f"ВЕРТИКАЛЬНО {vertical[i]:+7.2f} м/с\n"
-            f"ВЫСОТА AGL  {r['agl'][i]:7.1f} м\n"
-            f"ТОПЛИВО     {r['fuel_kg'][i]:7.2f} кг\n"
-            f"МОЩНОСТЬ    {r['power_kw'][i]:7.2f} кВт")
+            f"НА МАРШРУТЕ {t:7.1f} с\n"
+            f"ПО ПУТИ     {state['speed'] * 3.6:7.1f} км/ч\n"
+            f"ВЕРТИКАЛЬНО {climb:+7.2f} м/с\n"
+            f"ВЫСОТА AGL  {state['agl']:7.1f} м\n"
+            f"ТОПЛИВО     {state['fuel_kg']:7.2f} кг\n"
+            f"МОЩНОСТЬ    {state['power_kw']:7.2f} кВт")
         fig.canvas.draw_idle()
 
     def rewind(_):
@@ -113,20 +133,25 @@ def create_dashboard(r, streams, report):
         slider.set_val(0)
 
     slider.on_changed(update)
-    button.on_clicked(lambda _: active.__setitem__(0, not active[0]))
+    def toggle(_):
+        if not active[0] and slider.val>=slider.valmax:
+            slider.set_val(0)
+        active[0]=not active[0]
+
+    button.on_clicked(toggle)
     reset.on_clicked(rewind)
     timer = fig.canvas.new_timer(interval=100)
 
     def tick():
         if active[0]:
-            slider.set_val(min(slider.val + 3., slider.valmax))
+            slider.set_val(min(round(slider.val + .1,1), slider.valmax))
             if slider.val >= slider.valmax:
                 active[0] = False
 
     timer.add_callback(tick)
     timer.start()
     fig.canvas.mpl_connect('close_event', lambda _: timer.stop())
-    fig.text(.70, .035, 'Воспроизведение ×30   ·   шаг 0,1 с',
+    fig.text(.70, .035, 'Один такт — 0,1 с',
              fontsize=10, color='#647583')
     # Сохраняем элементы управления и даём скриптам доступ к шкале времени.
     fig._twin_controls = (slider, button, reset, timer, update)

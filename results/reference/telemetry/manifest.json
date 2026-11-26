@@ -47,7 +47,7 @@
         "m",
         "m"
       ],
-      "invalid_samples": 1200
+      "invalid_samples": 0
     },
     {
       "id": "GNSS2",
@@ -61,7 +61,7 @@
         "m",
         "m"
       ],
-      "invalid_samples": 1200
+      "invalid_samples": 0
     },
     {
       "id": "BARO1",
@@ -297,7 +297,7 @@
         "m/s",
         "m/s"
       ],
-      "invalid_samples": 1202
+      "invalid_samples": 0
     },
     {
       "id": "BARO_ALT",

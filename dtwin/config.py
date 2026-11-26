@@ -92,12 +92,9 @@ def validate(c):
 
 def scenario(base, name):
     c = copy.deepcopy(base)
-    if name == 'gnss_dropout': pass
-    elif name == 'nominal':
-        c['sensors']['dropout_start_s'] = 0
-        c['sensors']['dropout_end_s'] = 0
-    elif name == 'low_fuel': c['vehicle']['fuel_kg'] = 1.
-    elif name == 'strong_wind': c['environment']['wind_ms'] = [-18., 8., 0.]
-    else: raise ValueError(f'Неизвестный сценарий {name}')
+    if name != 'nominal':
+        raise ValueError(f'Неизвестный сценарий {name}')
+    c['sensors']['dropout_start_s'] = 0
+    c['sensors']['dropout_end_s'] = 0
     validate(c)
     return c

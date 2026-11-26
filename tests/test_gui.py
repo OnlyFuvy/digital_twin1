@@ -48,10 +48,9 @@ class GuiTests(unittest.TestCase):
             axes = fig._twin_axes
             for ax in (axes['profile'], axes['fuel'], *axes['signals'].values()):
                 np.testing.assert_allclose(ax.lines[-1].get_xdata(), [t / 60] * 2)
-            index = min(np.searchsorted(self.r['t'], t), len(self.r['t']) - 1)
             marker = axes['route'].lines[-1]
-            np.testing.assert_allclose(marker.get_xdata(), [self.r['x'][index] / 1000])
-            np.testing.assert_allclose(marker.get_ydata(), [self.r['y'][index] / 1000])
+            np.testing.assert_allclose(marker.get_xdata(), [np.interp(t,self.r['t'],self.r['x']) / 1000])
+            np.testing.assert_allclose(marker.get_ydata(), [np.interp(t,self.r['t'],self.r['y']) / 1000])
 
     def test_missing_signals_keep_their_panels(self):
         streams = dict(self.streams)
@@ -71,14 +70,14 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(slider.val,0)
         button._observers.process('clicked',None)
         tick(*args,**kwargs)
-        self.assertEqual(slider.val,3)
+        self.assertEqual(slider.val,.1)
         button._observers.process('clicked',None)
         tick(*args,**kwargs)
-        self.assertEqual(slider.val,3)
+        self.assertEqual(slider.val,.1)
         reset._observers.process('clicked',None)
         tick(*args,**kwargs)
         self.assertEqual(slider.val,0)
-        slider.set_val(slider.valmax-1)
+        slider.set_val(slider.valmax-.1)
         button._observers.process('clicked',None)
         tick(*args,**kwargs)
         self.assertEqual(slider.val,slider.valmax)

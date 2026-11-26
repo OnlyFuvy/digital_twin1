@@ -102,8 +102,8 @@
         3e-06
       ],
       "gnss_sigma_m": 1.2,
-      "dropout_start_s": 300.0,
-      "dropout_end_s": 360.0,
+      "dropout_start_s": 0,
+      "dropout_end_s": 0,
       "ultrasound_min_m": 0.3,
       "ultrasound_max_m": 5.0
     },
@@ -1113,13 +1113,13 @@
     "duration_s": 18000
   },
   "navigation": {
-    "rmse_m": 3.5971429075242374,
-    "max_error_m": 33.54325936509308,
-    "healthy_rmse_m": 0.5742473088264998,
-    "outage_peak_m": 33.54325936509308,
+    "rmse_m": 0.5660268300134478,
+    "max_error_m": 1.6697933973016983,
+    "healthy_rmse_m": 0.5660268300134478,
+    "outage_peak_m": 0.0,
     "final_error_m": 0.8468744982323592,
     "pure_final_error_m": 10767.335907111215,
-    "accepted_gnss_fixes": 25503,
+    "accepted_gnss_fixes": 26703,
     "rejected_gnss_fixes": 0
   },
   "checks": {
@@ -1443,7 +1443,7 @@
         "m",
         "m"
       ],
-      "invalid": 1200
+      "invalid": 0
     },
     {
       "id": "GNSS2",
@@ -1454,7 +1454,7 @@
         "m",
         "m"
       ],
-      "invalid": 1200
+      "invalid": 0
     },
     {
       "id": "BARO1",
@@ -1633,7 +1633,7 @@
         "m/s",
         "m/s"
       ],
-      "invalid": 1202
+      "invalid": 0
     },
     {
       "id": "BARO_ALT",

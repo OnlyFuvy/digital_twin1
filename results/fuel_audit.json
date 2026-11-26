@@ -102,8 +102,8 @@
         3e-06
       ],
       "gnss_sigma_m": 1.2,
-      "dropout_start_s": 300.0,
-      "dropout_end_s": 360.0,
+      "dropout_start_s": 0.0,
+      "dropout_end_s": 0.0,
       "ultrasound_min_m": 0.3,
       "ultrasound_max_m": 5.0
     },
@@ -130,16 +130,6 @@
       "reserve_kg": 0.13970661163330078,
       "fuel_required_kg": 4.517154182200628,
       "power_passed": true,
-      "tolerance_kg": 0.0001
-    },
-    "strong_wind": {
-      "feasible": true,
-      "minimum_initial_fuel_kg": 8.775983810424805,
-      "minimum_initial_fuel_l": 11.701311747233072,
-      "final_fuel_kg": 0.2633175993503425,
-      "reserve_kg": 0.26327951431274416,
-      "fuel_required_kg": 8.512666211074462,
-      "power_passed": false,
       "tolerance_kg": 0.0001
     }
   },
@@ -195,60 +185,8 @@
       "peak_power_kw": 49.669420697962465,
       "power_passed": true,
       "initial_mass_kg": 428.0
-    },
-    {
-      "scenario": "strong_wind",
-      "initial_fuel_kg": 1.0,
-      "initial_fuel_l": 1.3333333333333333,
-      "fuel_required_kg": 8.479665175947522,
-      "final_fuel_kg": 0.0,
-      "fuel_shortfall_kg": 7.479665175947522,
-      "reserve_kg": 0.03,
-      "reserve_passed": false,
-      "peak_power_kw": 136.38681033473094,
-      "power_passed": false,
-      "initial_mass_kg": 369.0
-    },
-    {
-      "scenario": "strong_wind",
-      "initial_fuel_kg": 5.0,
-      "initial_fuel_l": 6.666666666666667,
-      "fuel_required_kg": 8.49171496406671,
-      "final_fuel_kg": 0.0,
-      "fuel_shortfall_kg": 3.491714964066709,
-      "reserve_kg": 0.15,
-      "reserve_passed": false,
-      "peak_power_kw": 136.4256055319891,
-      "power_passed": false,
-      "initial_mass_kg": 373.0
-    },
-    {
-      "scenario": "strong_wind",
-      "initial_fuel_kg": 10.0,
-      "initial_fuel_l": 13.333333333333334,
-      "fuel_required_kg": 8.520414425377677,
-      "final_fuel_kg": 1.4795855746223232,
-      "fuel_shortfall_kg": 0.0,
-      "reserve_kg": 0.3,
-      "reserve_passed": true,
-      "peak_power_kw": 136.62294828433397,
-      "power_passed": false,
-      "initial_mass_kg": 378.0
-    },
-    {
-      "scenario": "strong_wind",
-      "initial_fuel_kg": 60.0,
-      "initial_fuel_l": 80.0,
-      "fuel_required_kg": 8.855409361501845,
-      "final_fuel_kg": 51.14459063849816,
-      "fuel_shortfall_kg": 0.0,
-      "reserve_kg": 1.7999999999999998,
-      "reserve_passed": true,
-      "peak_power_kw": 138.6986561586681,
-      "power_passed": false,
-      "initial_mass_kg": 428.0
     }
   ],
   "tank_capacity_status": "Паспортная вместимость не найдена в проверенных открытых источниках",
-  "note": "Сильный ветер: оценка топлива для заданного плана, который отклоняется по мощности двигателя"
+  "note": "Проверка чувствительности топливного расчёта к начальной заправке при штатных условиях"
 }

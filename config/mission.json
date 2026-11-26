@@ -101,8 +101,8 @@
       3e-06
     ],
     "gnss_sigma_m": 1.2,
-    "dropout_start_s": 300.0,
-    "dropout_end_s": 360.0,
+    "dropout_start_s": 0.0,
+    "dropout_end_s": 0.0,
     "ultrasound_min_m": 0.3,
     "ultrasound_max_m": 5.0
   },

@@ -12,26 +12,6 @@
       "verified_binary_bytes": 41462676
     },
     {
-      "name": "low_fuel",
-      "command": "python -m dtwin simulate --no-navigation --output results/run/program_check/low_fuel --scenario low_fuel",
-      "expected_exit_code": 2,
-      "actual_exit_code": 2,
-      "passed": true,
-      "failed_checks": [
-        "fuel_reserve_3_percent"
-      ]
-    },
-    {
-      "name": "strong_wind",
-      "command": "python -m dtwin simulate --no-navigation --output results/run/program_check/strong_wind --scenario strong_wind",
-      "expected_exit_code": 2,
-      "actual_exit_code": 2,
-      "passed": true,
-      "failed_checks": [
-        "engine_power"
-      ]
-    },
-    {
       "name": "fuel_60",
       "command": "python -m dtwin simulate --no-navigation --output results/run/program_check/fuel_60 --fuel-kg 60",
       "expected_exit_code": 0,
@@ -62,17 +42,6 @@
       "actual_exit_code": 0,
       "passed": true,
       "failed_checks": []
-    },
-    {
-      "name": "gui_stress_record",
-      "command": "python -m dtwin gui --no-navigation --output results/run/program_check/gui_stress_record --scenario strong_wind --record",
-      "expected_exit_code": 2,
-      "actual_exit_code": 2,
-      "passed": true,
-      "failed_checks": [
-        "engine_power"
-      ],
-      "verified_binary_bytes": 41462676
     },
     {
       "name": "help",

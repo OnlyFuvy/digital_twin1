@@ -53,16 +53,15 @@ class OnboardTests(unittest.TestCase):
         np.testing.assert_allclose(a[:,0],[18.,19.5])
         np.testing.assert_allclose(a[:,2]-b[:,2],.6)
 
-    def test_10hz_holds_slow_samples_preserves_outage_and_roundtrips(self):
+    def test_10hz_holds_slow_samples_nominal_gnss_and_roundtrips(self):
         r=time_parameterize(build_route(self.c),self.c);integrate_energy(r,self.c)
         streams=simulate_sensors(r,self.c,load_sensors(self.c))
         cols,table=make_journal(r,streams,None,self.c)
         keys={c['key']:i for i,c in enumerate(cols)}
         np.testing.assert_allclose(np.diff(table[:,0]),.1,atol=1e-12)
         np.testing.assert_array_equal(table[:10,keys['TEMP_BATT_t']],0.)
-        self.assertTrue(np.isnan(table[3000:3600,keys['GNSS1_x']]).all())
-        self.assertTrue(np.all(table[3000:3600,keys['computer_flags']]==1))
-        self.assertEqual(table[3600,keys['computer_flags']],0)
+        self.assertTrue(np.isfinite(table[:,keys['GNSS1_x']]).all())
+        self.assertTrue(np.all(table[:,keys['computer_flags']]==0))
         self.assertTrue(np.all(table[:,keys['US_DOWN_q']]==2))
         with TemporaryDirectory() as directory:
             save_journal(Path(directory),cols,table[:20])

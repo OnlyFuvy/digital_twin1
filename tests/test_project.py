@@ -59,7 +59,8 @@ class MissionTests(unittest.TestCase):
         self.assertTrue(self.energy['reserve_passed'])
 
     def test_low_fuel_rejected(self):
-        result=integrate_energy(copy.deepcopy(self.r),scenario(self.c,'low_fuel'))
+        cfg=copy.deepcopy(self.c);cfg['vehicle']['fuel_kg']=1.
+        result=integrate_energy(copy.deepcopy(self.r),cfg)
         self.assertFalse(result['reserve_passed'])
 
     def test_power_limit_violation_detected(self):
@@ -73,9 +74,11 @@ class MissionTests(unittest.TestCase):
             self.assertEqual(len(s['t']),int(np.floor(self.r['t'][-1]*s['rate_hz']))+1)
             self.assertTrue(np.all(np.isfinite(s['values'][s['quality']==0])))
 
-    def test_gnss_failure_is_flagged_not_faked(self):
-        s=self.sensors['GNSS1'];ix=(s['t']>=300)&(s['t']<360)
-        self.assertTrue(np.all(s['quality'][ix]==1));self.assertTrue(np.all(np.isnan(s['values'][ix])))
+    def test_nominal_gnss_is_valid_throughout_flight(self):
+        for sid in ('GNSS1','GNSS2'):
+            stream=self.sensors[sid]
+            self.assertTrue(np.all(stream['quality']==0))
+            self.assertTrue(np.isfinite(stream['values']).all())
 
     def test_derived_baro_uses_primary_measurement(self):
         b=self.sensors['BARO1']['values'][:,0];h=self.sensors['BARO_ALT']['values'][:,0]

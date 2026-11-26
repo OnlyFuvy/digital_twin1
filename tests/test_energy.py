@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from dtwin.config import load_config,scenario,validate
+from dtwin.config import load_config,validate
 from dtwin.energy import integrate_energy,minimum_fuel_for_route
 from dtwin.route import build_route,time_parameterize
 
@@ -16,15 +16,15 @@ class FuelTests(unittest.TestCase):
         cls.route=time_parameterize(build_route(cls.cfg),cls.cfg)
 
     def test_ten_kg_passes_fuel_in_both_winds_but_not_stress_power(self):
-        for name in ('nominal','strong_wind'):
-            with self.subTest(scenario=name):
-                c=scenario(self.cfg,name);c['vehicle']['fuel_kg']=10.
+        for wind,expected in (([4,-2,0],True),([-18,8,0],False)):
+            with self.subTest(wind=wind):
+                c=copy.deepcopy(self.cfg);c['environment']['wind_ms']=wind
                 e=integrate_energy(dict(self.route),c)
                 self.assertTrue(e['reserve_passed'])
-                self.assertEqual(e['power_passed'],name=='nominal')
+                self.assertEqual(e['power_passed'],expected)
 
     def test_shortage_keeps_tank_and_mass_physical(self):
-        c=scenario(self.cfg,'low_fuel');r=dict(self.route)
+        c=copy.deepcopy(self.cfg);c['vehicle']['fuel_kg']=1.;r=dict(self.route)
         e=integrate_energy(r,c)
         self.assertFalse(e['reserve_passed'])
         self.assertTrue(np.all(r['fuel_kg']>=0))
@@ -36,8 +36,8 @@ class FuelTests(unittest.TestCase):
         self.assertAlmostEqual(e['final_mass_kg'],368.)
 
     def test_required_fuel_matches_integrated_shaft_energy(self):
-        for name in ('nominal','low_fuel','strong_wind'):
-            c=scenario(self.cfg,name)
+        for fuel in (1.,10.,20.):
+            c=copy.deepcopy(self.cfg);c['vehicle']['fuel_kg']=fuel
             e=integrate_energy(dict(self.route),c)
             self.assertAlmostEqual(e['fuel_required_kg'],e['shaft_energy_kwh']*c['energy']['bsfc_kg_kwh'],places=10)
 

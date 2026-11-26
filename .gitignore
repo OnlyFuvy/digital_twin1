@@ -10,15 +10,3 @@ results/*/telemetry/*.bin
 *.blend1
 *.blend
 docs/rendered/
-
-# В Git сохраняются контрольные трассы и сводные результаты сравнений.
-results/nominal/figures/
-results/low_fuel/figures/
-results/strong_wind/figures/
-results/nominal/*.csv
-results/low_fuel/*.csv
-results/strong_wind/*.csv
-
-results/nominal/telemetry_columns.json
-results/low_fuel/telemetry_columns.json
-results/strong_wind/telemetry_columns.json

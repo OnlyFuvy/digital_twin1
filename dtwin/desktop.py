@@ -1,7 +1,7 @@
 """Локальный пульт воспроизведения с общей шкалой времени и журналом 10 Гц."""
 from pathlib import Path
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog, messagebox, font
 from concurrent.futures import ThreadPoolExecutor
 import json
 import numpy as np
@@ -13,7 +13,8 @@ from .scene import route_scene, sensor_scene, attitude_view
 from .plots import NAVY, TEAL, ORANGE
 
 PAGE = 65
-MODES={'Штатный':'nominal','Потеря GNSS':'gnss_dropout','Мало топлива':'low_fuel','Сильный ветер':'strong_wind'}
+STEP_MS = 100
+PLAY_LABEL = 'Запустить визуализацию · 0,1 с'
 
 
 class Workbench:
@@ -22,6 +23,10 @@ class Workbench:
         root.title('ВТ-440 · Цифровой двойник')
         root.geometry('1240x800')
         root.minsize(800,550)
+        self.heading_font=font.nametofont('TkDefaultFont').copy()
+        self.heading_font.configure(size=13,weight='bold')
+        self.title_font=self.heading_font.copy()
+        self.title_font.configure(size=21)
         style=ttk.Style(root)
         if 'clam' in style.theme_names():style.theme_use('clam')
         style.configure('TNotebook.Tab',padding=(12,7))
@@ -35,17 +40,18 @@ class Workbench:
         self.timer=None
         bar=ttk.Frame(root,padding=(16,10))
         bar.pack(fill='x')
-        ttk.Label(bar,text='ВТ-440',font=('Arial',21,'bold'),foreground=NAVY).pack(side='left')
+        ttk.Label(bar,text='ВТ-440',font=self.title_font,foreground=NAVY).pack(side='left')
         self.status=ttk.Label(bar);self.status.pack(side='left',padx=18)
         self.run=ttk.Button(bar,text='Рассчитать',command=self.calculate);self.run.pack(side='right')
-        self.mode=ttk.Combobox(bar,values=list(MODES),width=15,state='readonly');self.mode.current(0)
-        self.mode.pack(side='right',padx=6)
+        ttk.Label(bar,text='Штатный полёт').pack(side='right',padx=8)
         self.book=ttk.Notebook(root);self.book.pack(fill='both',expand=True,padx=12)
         self.tabs=[]
         for title in ('Полёт в 3D','Датчики в 3D','Графики','Таблица 0,1 с','Параметры расчёта'):
             frame=ttk.Frame(self.book,padding=7);self.book.add(frame,text=title);self.tabs.append(frame)
-        bar=ttk.Frame(root,padding=(14,8));bar.pack(fill='x')
-        self.play=ttk.Button(bar,text='▶ Пуск',command=self.toggle);self.play.pack(side='left')
+        bar=ttk.Frame(root,padding=(14,8));bar.pack(side='bottom',fill='x',before=self.book)
+        self.play=ttk.Button(bar,text=PLAY_LABEL,command=self.toggle);self.play.pack(side='left')
+        for label,step in (('−0,1 с',-1),('+0,1 с',1)):
+            ttk.Button(bar,text=label,command=lambda n=step:self.seek(self.i+n)).pack(side='left')
         ttk.Button(bar,text='В начало',command=lambda:self.seek(0)).pack(side='left',padx=5)
         self.scale=ttk.Scale(bar,command=self.scrub);self.scale.pack(side='left',fill='x',expand=True,padx=8)
         self.clock=ttk.Label(bar,width=18);self.clock.pack(side='right')
@@ -54,6 +60,7 @@ class Workbench:
         root.protocol('WM_DELETE_WINDOW',self.close)
 
     def load(self, directory):
+        self.loading=True
         self.directory=Path(directory)
         self.report=json.loads((self.directory/'results.json').read_text(encoding='utf-8'))
         self.cols,self.data=read_journal(self.directory)
@@ -70,17 +77,25 @@ class Workbench:
         self.sensors_fig=Figure(figsize=(9,6))
         cfg=self.report['configuration']
         self.specs=self.report.get('sensor_layout') or load_sensors(cfg)
+        self.sensor_group=self.selector(self.tabs[1],[c['id'] for c in self.specs],self.update_time)
+        self.sensor_value=ttk.Label(self.sensor_group.master)
+        self.sensor_value.pack(side='left',padx=12)
         sensor_scene(self.sensors_fig,self.specs)
         self.embed(self.sensors_fig,self.tabs[1])
         self.chart_group=self.selector(self.tabs[2],['Обзор']+self.groups,self.draw_charts)
+        self.chart_readout=ttk.Label(self.tabs[2],anchor='w',wraplength=1000)
+        self.chart_readout.pack(fill='x',pady=3)
         self.chart_fig=Figure(figsize=(10,6),layout='constrained')
         self.chart_canvas=self.embed(self.chart_fig,self.tabs[2])
+        self.chart_background=None
+        self.chart_canvas.mpl_connect('draw_event',self.cache_chart)
         self.draw_charts()
         self.build_table()
         self.build_config(cfg)
         self.scale.set(0)
         state='Проверки пройдены' if self.report['passed'] else 'Отклонён · '+', '.join(k for k,v in self.report['checks'].items() if not v)
         self.status.configure(text=f"{self.report.get('scenario_label','')} {state}   ·   {cfg['environment']['temperature_c']:g} °C   ·   {cfg['vehicle']['fuel_kg']:g} кг")
+        self.loading=False
         self.update_time()
 
     def embed(self, fig, parent):
@@ -100,8 +115,8 @@ class Workbench:
     def build_route(self):
         parent=self.tabs[0]
         side=ttk.Frame(parent,padding=12);side.pack(side='right',fill='y')
-        ttk.Label(side,text='Показания в момент времени',font=('Arial',12,'bold')).pack(anchor='w')
-        self.readout=ttk.Label(side,font=('TkFixedFont',10),justify='left',style='Readout.TLabel');self.readout.pack(anchor='w',pady=10)
+        ttk.Label(side,text='Показания в момент времени',font=self.heading_font).pack(anchor='w')
+        self.readout=ttk.Label(side,font='TkFixedFont',justify='left',style='Readout.TLabel');self.readout.pack(anchor='w',pady=10)
         self.route_fig=Figure(figsize=(8,5))
         ax=self.route_fig.add_axes([.02,.01,.96,.98],projection='3d')
         self.marker=route_scene(ax,*[self.data[::3,self.keys[k]] for k in ('x','y','z')],self.report['route']['obstacles'])
@@ -109,8 +124,9 @@ class Workbench:
         self.route_canvas=self.embed(self.route_fig,parent)
 
     def draw_charts(self):
+        self.chart_background=None
         self.chart_fig.clear()
-        fields=[(i,c) for i,c in enumerate(self.cols) if c['group']==self.chart_group.get() and not c['key'].endswith('_t')]
+        fields=[(i,c) for i,c in enumerate(self.cols) if c['group']==self.chart_group.get()]
         # Графики одной размерности используют общую ось, единицы разных величин разделены.
         groups={}
         for i,c in fields:groups.setdefault(c['unit'],[]).append((i,c))
@@ -118,16 +134,49 @@ class Workbench:
             fields=['agl','speed','fuel_kg','IMU1_ax','FUEL_FLOW_value','US_DOWN_value','TEMP_BATT_value','rotor_rpm']
             groups={self.cols[self.keys[key]]['name']:[(self.keys[key],self.cols[self.keys[key]])] for key in fields}
         self.plots=[]
+        self.points=[]
         for j,(unit,items) in enumerate(groups.items()):
             ax=self.chart_fig.add_subplot((len(groups)+1)//2,2,j+1)
             for i,c in items:
-                ax.plot(self.time,self.data[:,i],lw=.85,label=c['name'].split(' · ')[-1])
+                name=c['name'].split(' · ')[-1]
+                line,=ax.plot(self.time,self.data[:,i],lw=.85,label=name)
+                point,=ax.plot([],[],'o',color=line.get_color(),ms=6,mec='white',mew=.7,zorder=5,animated=True)
+                self.points.append((i,point))
             ax.set(xlabel='Время, с',ylabel=items[0][1]['unit'])
             ax.legend(fontsize=7,ncol=2);ax.tick_params(labelsize=8);ax.grid(alpha=.16)
-            if not np.isfinite(self.data[:,items[0][0]]).any():
+            if not any(np.isfinite(self.data[:,i]).any() for i,_ in items):
                 ax.text(.5,.5,'Нет достоверных измерений',ha='center',transform=ax.transAxes)
-            self.plots.append(ax.axvline(self.time[self.i],color=ORANGE,lw=1))
-        self.chart_canvas.draw_idle()
+            self.plots.append(ax.axvline(self.time[self.i],color=ORANGE,lw=1,animated=True))
+        self.update_charts()
+
+    def cache_chart(self,event):
+        self.chart_background=self.chart_canvas.copy_from_bbox(self.chart_fig.bbox)
+        self.paint_chart_markers()
+
+    def paint_chart_markers(self):
+        for line in self.plots:
+            line.axes.draw_artist(line)
+        for _,point in self.points:
+            point.axes.draw_artist(point)
+
+    def update_charts(self):
+        t=self.time[self.i]
+        readings=[]
+        for line in self.plots:
+            line.set_xdata([t,t])
+        for i,point in self.points:
+            value=self.data[self.i,i]
+            point.set_data([t],[value])
+            column=self.cols[i]
+            value_text=f'{value:.5g} {column["unit"]}' if np.isfinite(value) else 'нет данных'
+            readings.append(f'{column["name"]}: {value_text}')
+        self.chart_readout.configure(text='    '.join(readings))
+        if self.chart_background is None or self.chart_fig.stale:
+            self.chart_canvas.draw_idle()
+        else:
+            self.chart_canvas.restore_region(self.chart_background)
+            self.paint_chart_markers()
+            self.chart_canvas.blit()
 
     def build_table(self):
         parent=self.tabs[3]
@@ -135,8 +184,10 @@ class Workbench:
         bar=self.table_group.master
         ttk.Button(bar,text='‹ 65 строк',command=lambda:self.seek(self.i-PAGE)).pack(side='left',padx=5)
         ttk.Button(bar,text='65 строк ›',command=lambda:self.seek(self.i+PAGE)).pack(side='left')
+        for label,seconds in (('−1 мин',-60),('+1 мин',60)):
+            ttk.Button(bar,text=label,command=lambda s=seconds:self.jump_seconds(s)).pack(side='left',padx=3)
         ttk.Button(bar,text='Сохранить CSV',command=self.export).pack(side='right',padx=5)
-        ttk.Label(bar,text='q: 0 — годен, 1 — сигнал потерян, 2 — вне диапазона').pack(side='right',padx=8)
+        ttk.Label(parent,text='Качество: 0 — годен, 1 — сигнал потерян, 2 — вне диапазона').pack(anchor='w',pady=3)
         pane=ttk.Frame(parent);pane.pack(fill='both',expand=True,pady=7)
         self.table=ttk.Treeview(pane,show='headings',selectmode='browse')
         v=ttk.Scrollbar(pane,orient='vertical',command=self.table.yview)
@@ -146,6 +197,10 @@ class Workbench:
         pane.columnconfigure(0,weight=1);pane.rowconfigure(0,weight=1)
         self.table.bind('<Double-1>',self.jump_to_row)
         self.change_columns()
+
+    def jump_seconds(self,seconds):
+        target=round(self.time[self.i]+seconds,1)
+        self.seek(int(np.searchsorted(self.time,target)))
 
     def jump_to_row(self,event):
         row=self.table.identify_row(event.y)
@@ -173,13 +228,13 @@ class Workbench:
         self.table.selection_set(str(self.i));self.table.see(str(self.i))
 
     def build_config(self,cfg):
-        text=tk.Text(self.tabs[4],wrap='word',padx=14,pady=10,font=('TkFixedFont',10))
+        text=tk.Text(self.tabs[4],wrap='word',padx=14,pady=10,font='TkFixedFont')
         scroll=ttk.Scrollbar(self.tabs[4],command=text.yview);scroll.pack(side='right',fill='y')
         text.configure(yscrollcommand=scroll.set);text.pack(fill='both',expand=True)
         text.insert('end',json.dumps(cfg,ensure_ascii=False,indent=2));text.configure(state='disabled')
 
     def update_time(self):
-        if not hasattr(self,'marker'):return
+        if self.loading:return
         t=self.time[self.i];r=self.data[self.i];k=self.keys
         self.clock.configure(text=f'{t:.1f} / {self.time[-1]:.1f} с')
         tab=self.book.index('current')
@@ -190,9 +245,16 @@ class Workbench:
                     'fuel_kg','soc_pct','battery_used_wh','computer_w','computer_flags','ambient_c']
             self.readout.configure(text='\n'.join(f"{self.cols[k[f]]['name']}  {r[k[f]]:.2f} {self.cols[k[f]]['unit']}" for f in fields if f in k))
             self.route_canvas.draw_idle()
+        elif tab==1:
+            sid=self.sensor_group.get()
+            items=[]
+            for j,c in enumerate(self.cols):
+                if c['group']==sid:
+                    value=f'{r[j]:.5g}' if np.isfinite(r[j]) else '—'
+                    items.append(f"{c['name'].split(' · ')[-1]} {value} {c['unit']}")
+            self.sensor_value.configure(text='   '.join(items),wraplength=760)
         elif tab==2:
-            for line in self.plots:line.set_xdata([t,t])
-            self.chart_canvas.draw_idle()
+            self.update_charts()
         elif tab==3:self.update_table()
 
     def scrub(self,value):
@@ -203,18 +265,22 @@ class Workbench:
         self.scale.set(min(len(self.time)-1,max(0,index)))
 
     def pause(self):
-        self.playing=False;self.play.configure(text='▶ Пуск')
+        self.playing=False;self.play.configure(text=PLAY_LABEL)
         if self.timer is not None:self.root.after_cancel(self.timer);self.timer=None
 
     def toggle(self):
         if self.playing:self.pause();return
         if self.i==len(self.time)-1:self.seek(0)
-        self.playing=True;self.play.configure(text='Ⅱ Пауза');self.tick()
+        self.playing=True;self.play.configure(text='Пауза')
+        self.timer=self.root.after(STEP_MS,self.tick)
 
     def tick(self):
-        self.seek(self.i+30)
+        self.timer=None
+        if not self.playing:
+            return
+        self.seek(self.i+1)
         if self.i>=len(self.time)-1:self.pause()
-        elif self.playing:self.timer=self.root.after(100,self.tick)
+        elif self.playing:self.timer=self.root.after(STEP_MS,self.tick)
 
     def export(self):
         path=filedialog.asksaveasfilename(defaultextension='.csv',initialfile='telemetry_10hz.csv')
@@ -223,7 +289,7 @@ class Workbench:
 
     def calculate(self):
         from .simulation import simulate
-        self.pause();name=MODES[self.mode.get()]
+        self.pause();name='nominal'
         directory=ROOT/'results'/'run'/name
         self.run.configure(state='disabled');self.status.configure(text='Идёт расчёт…')
         self.job=self.executor.submit(simulate,scenario(load_config(),name),directory)

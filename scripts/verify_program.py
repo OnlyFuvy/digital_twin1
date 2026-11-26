@@ -20,13 +20,10 @@ def main():
         args=[*entry,command,'--no-navigation','--output',str(work/name),*extra]
         cases.append((name,args,expected,work/name))
     mission('nominal_record',extra=('--record',))
-    mission('low_fuel',extra=('--scenario','low_fuel'),expected=2)
-    mission('strong_wind',extra=('--scenario','strong_wind'),expected=2)
     mission('fuel_60',extra=('--fuel-kg','60'))
     mission('root_entry',entry=('main.py',))
     mission('legacy_entry',entry=('src/main.py',))
     mission('gui_nominal',command='gui')
-    mission('gui_stress_record',command='gui',extra=('--scenario','strong_wind','--record'),expected=2)
     for name,args,expected in (
         ('help',['-m','dtwin','--help'],0),
         ('replay',['-m','dtwin','replay','results/reference'],0),
@@ -52,12 +49,6 @@ def main():
             assert report['energy']['final_fuel_kg']>=0,'Отрицательный остаток топлива'
             assert report['passed']==(expected==0),'Код завершения не соответствует проверкам миссии'
             row['failed_checks']=[key for key,value in report['checks'].items() if not value]
-            if name=='low_fuel':
-                assert row['failed_checks']==['fuel_reserve_3_percent']
-                assert report['energy']['fuel_shortfall_kg']>0
-            if name in ('strong_wind','gui_stress_record'):
-                assert row['failed_checks']==['engine_power']
-                assert report['energy']['reserve_passed']
             if '--record' in args:
                 manifest=json.loads((root/directory/'telemetry/manifest.json').read_text(encoding='utf-8'))
                 actual=sum((root/directory/'telemetry'/f"{item['id']}.bin").stat().st_size for item in manifest['streams'])

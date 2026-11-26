@@ -9,10 +9,10 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description='Учебный цифровой двойник БПЛА ВТ-440')
     sub=parser.add_subparsers(dest='command',required=True)
     for name in ('simulate','gui'):
-        p=sub.add_parser(name);p.add_argument('--config');p.add_argument('--scenario',choices=['nominal','gnss_dropout','low_fuel','strong_wind'],default='nominal')
+        p=sub.add_parser(name);p.add_argument('--config');p.add_argument('--scenario',choices=['nominal'],default='nominal')
         p.add_argument('--output',default='results/run');p.add_argument('--record',action='store_true',help='Записать полную двоичную телеметрию')
         p.add_argument('--no-navigation',action='store_true',help='Быстрый расчёт без интегрирования БИНС')
-        p.add_argument('--fuel-kg',type=float,help='Начальная заправка в кг; по умолчанию 10 кг, в low_fuel — 1 кг')
+        p.add_argument('--fuel-kg',type=float,help='Начальная заправка в кг; по умолчанию 10 кг')
     p=sub.add_parser('memory');p.add_argument('--hours',type=float,default=5)
     p=sub.add_parser('replay');p.add_argument('directory',nargs='?',default='results/reference')
     args=parser.parse_args(argv)
