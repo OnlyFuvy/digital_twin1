@@ -1,0 +1,866 @@
+[
+  {
+    "key": "t_s",
+    "name": "Время",
+    "unit": "с",
+    "group": "Время"
+  },
+  {
+    "key": "x",
+    "name": "Восток",
+    "unit": "м",
+    "group": "Полёт"
+  },
+  {
+    "key": "y",
+    "name": "Север",
+    "unit": "м",
+    "group": "Полёт"
+  },
+  {
+    "key": "z",
+    "name": "Высота AMSL",
+    "unit": "м",
+    "group": "Полёт"
+  },
+  {
+    "key": "terrain",
+    "name": "Рельеф",
+    "unit": "м",
+    "group": "Полёт"
+  },
+  {
+    "key": "canopy",
+    "name": "Высота покрова",
+    "unit": "м",
+    "group": "Полёт"
+  },
+  {
+    "key": "agl",
+    "name": "Высота AGL",
+    "unit": "м",
+    "group": "Полёт"
+  },
+  {
+    "key": "speed",
+    "name": "Скорость по плану",
+    "unit": "м/с",
+    "group": "Полёт"
+  },
+  {
+    "key": "airspeed",
+    "name": "Воздушная скорость",
+    "unit": "м/с",
+    "group": "Полёт"
+  },
+  {
+    "key": "climb",
+    "name": "Вертикальная скорость",
+    "unit": "м/с",
+    "group": "Полёт"
+  },
+  {
+    "key": "roll",
+    "name": "Крен",
+    "unit": "°",
+    "group": "Полёт"
+  },
+  {
+    "key": "pitch",
+    "name": "Тангаж",
+    "unit": "°",
+    "group": "Полёт"
+  },
+  {
+    "key": "yaw",
+    "name": "Курс",
+    "unit": "°",
+    "group": "Полёт"
+  },
+  {
+    "key": "mass_kg",
+    "name": "Масса",
+    "unit": "кг",
+    "group": "Полёт"
+  },
+  {
+    "key": "rotor_target_rpm",
+    "name": "Уставка винта",
+    "unit": "об/мин",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "rotor_rpm",
+    "name": "Обороты винта",
+    "unit": "об/мин",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "engine_rpm",
+    "name": "Обороты ДВС",
+    "unit": "об/мин",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "rpm_error",
+    "name": "Ошибка регулирования",
+    "unit": "об/мин",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "required_throttle_pct",
+    "name": "Заявка мощности",
+    "unit": "%",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "throttle_pct",
+    "name": "Команда регулятора",
+    "unit": "%",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "actual_throttle_pct",
+    "name": "Открытие привода",
+    "unit": "%",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "saturated",
+    "name": "Превышение мощности",
+    "unit": "0/1",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "power_kw",
+    "name": "Потребная мощность",
+    "unit": "кВт",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "power_margin_kw",
+    "name": "Запас мощности",
+    "unit": "кВт",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "gear_loss_kw",
+    "name": "Потери редуктора",
+    "unit": "кВт",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "rotor_power_kw",
+    "name": "Мощность винта",
+    "unit": "кВт",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "rotor_torque_nm",
+    "name": "Момент винта",
+    "unit": "Н·м",
+    "group": "Привод и управление"
+  },
+  {
+    "key": "fuel_kg",
+    "name": "Топливо",
+    "unit": "кг",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "fuel_flow_kgs",
+    "name": "Расход топлива",
+    "unit": "кг/с",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "bus_load_w",
+    "name": "Потребители",
+    "unit": "Вт",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "computer_w",
+    "name": "Бортовой компьютер",
+    "unit": "Вт",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "servo_w",
+    "name": "Сервоприводы",
+    "unit": "Вт",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "generator_w",
+    "name": "Генератор",
+    "unit": "Вт",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "battery_power_w",
+    "name": "Мощность батареи",
+    "unit": "Вт",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "voltage",
+    "name": "Шина",
+    "unit": "В",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "current",
+    "name": "Ток батареи",
+    "unit": "А",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "battery_used_wh",
+    "name": "Израсходовано с вылета",
+    "unit": "Вт·ч",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "battery_left_wh",
+    "name": "Энергия батареи",
+    "unit": "Вт·ч",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "soc_pct",
+    "name": "Заряд",
+    "unit": "%",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "temp_batt",
+    "name": "Батарея",
+    "unit": "°C",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "ambient_c",
+    "name": "Температура воздуха",
+    "unit": "°C",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "rho",
+    "name": "Плотность воздуха",
+    "unit": "кг/м³",
+    "group": "Питание и среда"
+  },
+  {
+    "key": "IMU1_ax",
+    "name": "IMU1 · ax",
+    "unit": "m/s2",
+    "group": "IMU1"
+  },
+  {
+    "key": "IMU1_ay",
+    "name": "IMU1 · ay",
+    "unit": "m/s2",
+    "group": "IMU1"
+  },
+  {
+    "key": "IMU1_az",
+    "name": "IMU1 · az",
+    "unit": "m/s2",
+    "group": "IMU1"
+  },
+  {
+    "key": "IMU1_gx",
+    "name": "IMU1 · gx",
+    "unit": "rad/s",
+    "group": "IMU1"
+  },
+  {
+    "key": "IMU1_gy",
+    "name": "IMU1 · gy",
+    "unit": "rad/s",
+    "group": "IMU1"
+  },
+  {
+    "key": "IMU1_gz",
+    "name": "IMU1 · gz",
+    "unit": "rad/s",
+    "group": "IMU1"
+  },
+  {
+    "key": "IMU1_q",
+    "name": "IMU1 · качество",
+    "unit": "код",
+    "group": "IMU1"
+  },
+  {
+    "key": "IMU1_t",
+    "name": "IMU1 · время отсчёта",
+    "unit": "с",
+    "group": "IMU1"
+  },
+  {
+    "key": "IMU2_ax",
+    "name": "IMU2 · ax",
+    "unit": "m/s2",
+    "group": "IMU2"
+  },
+  {
+    "key": "IMU2_ay",
+    "name": "IMU2 · ay",
+    "unit": "m/s2",
+    "group": "IMU2"
+  },
+  {
+    "key": "IMU2_az",
+    "name": "IMU2 · az",
+    "unit": "m/s2",
+    "group": "IMU2"
+  },
+  {
+    "key": "IMU2_gx",
+    "name": "IMU2 · gx",
+    "unit": "rad/s",
+    "group": "IMU2"
+  },
+  {
+    "key": "IMU2_gy",
+    "name": "IMU2 · gy",
+    "unit": "rad/s",
+    "group": "IMU2"
+  },
+  {
+    "key": "IMU2_gz",
+    "name": "IMU2 · gz",
+    "unit": "rad/s",
+    "group": "IMU2"
+  },
+  {
+    "key": "IMU2_q",
+    "name": "IMU2 · качество",
+    "unit": "код",
+    "group": "IMU2"
+  },
+  {
+    "key": "IMU2_t",
+    "name": "IMU2 · время отсчёта",
+    "unit": "с",
+    "group": "IMU2"
+  },
+  {
+    "key": "GNSS1_x",
+    "name": "GNSS1 · x",
+    "unit": "m",
+    "group": "GNSS1"
+  },
+  {
+    "key": "GNSS1_y",
+    "name": "GNSS1 · y",
+    "unit": "m",
+    "group": "GNSS1"
+  },
+  {
+    "key": "GNSS1_z",
+    "name": "GNSS1 · z",
+    "unit": "m",
+    "group": "GNSS1"
+  },
+  {
+    "key": "GNSS1_q",
+    "name": "GNSS1 · качество",
+    "unit": "код",
+    "group": "GNSS1"
+  },
+  {
+    "key": "GNSS1_t",
+    "name": "GNSS1 · время отсчёта",
+    "unit": "с",
+    "group": "GNSS1"
+  },
+  {
+    "key": "GNSS2_x",
+    "name": "GNSS2 · x",
+    "unit": "m",
+    "group": "GNSS2"
+  },
+  {
+    "key": "GNSS2_y",
+    "name": "GNSS2 · y",
+    "unit": "m",
+    "group": "GNSS2"
+  },
+  {
+    "key": "GNSS2_z",
+    "name": "GNSS2 · z",
+    "unit": "m",
+    "group": "GNSS2"
+  },
+  {
+    "key": "GNSS2_q",
+    "name": "GNSS2 · качество",
+    "unit": "код",
+    "group": "GNSS2"
+  },
+  {
+    "key": "GNSS2_t",
+    "name": "GNSS2 · время отсчёта",
+    "unit": "с",
+    "group": "GNSS2"
+  },
+  {
+    "key": "BARO1_value",
+    "name": "BARO1 · Давление",
+    "unit": "Pa",
+    "group": "BARO1"
+  },
+  {
+    "key": "BARO1_q",
+    "name": "BARO1 · качество",
+    "unit": "код",
+    "group": "BARO1"
+  },
+  {
+    "key": "BARO1_t",
+    "name": "BARO1 · время отсчёта",
+    "unit": "с",
+    "group": "BARO1"
+  },
+  {
+    "key": "BARO2_value",
+    "name": "BARO2 · Давление",
+    "unit": "Pa",
+    "group": "BARO2"
+  },
+  {
+    "key": "BARO2_q",
+    "name": "BARO2 · качество",
+    "unit": "код",
+    "group": "BARO2"
+  },
+  {
+    "key": "BARO2_t",
+    "name": "BARO2 · время отсчёта",
+    "unit": "с",
+    "group": "BARO2"
+  },
+  {
+    "key": "MAG1_Bx",
+    "name": "MAG1 · Bx",
+    "unit": "uT",
+    "group": "MAG1"
+  },
+  {
+    "key": "MAG1_By",
+    "name": "MAG1 · By",
+    "unit": "uT",
+    "group": "MAG1"
+  },
+  {
+    "key": "MAG1_Bz",
+    "name": "MAG1 · Bz",
+    "unit": "uT",
+    "group": "MAG1"
+  },
+  {
+    "key": "MAG1_q",
+    "name": "MAG1 · качество",
+    "unit": "код",
+    "group": "MAG1"
+  },
+  {
+    "key": "MAG1_t",
+    "name": "MAG1 · время отсчёта",
+    "unit": "с",
+    "group": "MAG1"
+  },
+  {
+    "key": "US_DOWN_value",
+    "name": "US_DOWN · Ультразвук вниз",
+    "unit": "m",
+    "group": "US_DOWN"
+  },
+  {
+    "key": "US_DOWN_q",
+    "name": "US_DOWN · качество",
+    "unit": "код",
+    "group": "US_DOWN"
+  },
+  {
+    "key": "US_DOWN_t",
+    "name": "US_DOWN · время отсчёта",
+    "unit": "с",
+    "group": "US_DOWN"
+  },
+  {
+    "key": "LIDAR_FRONT_value",
+    "name": "LIDAR_FRONT · Дальность вперёд",
+    "unit": "m",
+    "group": "LIDAR_FRONT"
+  },
+  {
+    "key": "LIDAR_FRONT_q",
+    "name": "LIDAR_FRONT · качество",
+    "unit": "код",
+    "group": "LIDAR_FRONT"
+  },
+  {
+    "key": "LIDAR_FRONT_t",
+    "name": "LIDAR_FRONT · время отсчёта",
+    "unit": "с",
+    "group": "LIDAR_FRONT"
+  },
+  {
+    "key": "RPM_value",
+    "name": "RPM · Обороты двигателя",
+    "unit": "rpm",
+    "group": "RPM"
+  },
+  {
+    "key": "RPM_q",
+    "name": "RPM · качество",
+    "unit": "код",
+    "group": "RPM"
+  },
+  {
+    "key": "RPM_t",
+    "name": "RPM · время отсчёта",
+    "unit": "с",
+    "group": "RPM"
+  },
+  {
+    "key": "PWR_shaft",
+    "name": "PWR · shaft",
+    "unit": "W",
+    "group": "PWR"
+  },
+  {
+    "key": "PWR_voltage",
+    "name": "PWR · voltage",
+    "unit": "V",
+    "group": "PWR"
+  },
+  {
+    "key": "PWR_current",
+    "name": "PWR · current",
+    "unit": "A",
+    "group": "PWR"
+  },
+  {
+    "key": "PWR_q",
+    "name": "PWR · качество",
+    "unit": "код",
+    "group": "PWR"
+  },
+  {
+    "key": "PWR_t",
+    "name": "PWR · время отсчёта",
+    "unit": "с",
+    "group": "PWR"
+  },
+  {
+    "key": "ADC_BATT_value",
+    "name": "ADC_BATT · Код АЦП",
+    "unit": "count",
+    "group": "ADC_BATT"
+  },
+  {
+    "key": "ADC_BATT_q",
+    "name": "ADC_BATT · качество",
+    "unit": "код",
+    "group": "ADC_BATT"
+  },
+  {
+    "key": "ADC_BATT_t",
+    "name": "ADC_BATT · время отсчёта",
+    "unit": "с",
+    "group": "ADC_BATT"
+  },
+  {
+    "key": "TEMP_BATT_value",
+    "name": "TEMP_BATT · Температура",
+    "unit": "degC",
+    "group": "TEMP_BATT"
+  },
+  {
+    "key": "TEMP_BATT_q",
+    "name": "TEMP_BATT · качество",
+    "unit": "код",
+    "group": "TEMP_BATT"
+  },
+  {
+    "key": "TEMP_BATT_t",
+    "name": "TEMP_BATT · время отсчёта",
+    "unit": "с",
+    "group": "TEMP_BATT"
+  },
+  {
+    "key": "CURRENT_MOTOR_value",
+    "name": "CURRENT_MOTOR · Ток сервоприводов",
+    "unit": "A",
+    "group": "CURRENT_MOTOR"
+  },
+  {
+    "key": "CURRENT_MOTOR_q",
+    "name": "CURRENT_MOTOR · качество",
+    "unit": "код",
+    "group": "CURRENT_MOTOR"
+  },
+  {
+    "key": "CURRENT_MOTOR_t",
+    "name": "CURRENT_MOTOR · время отсчёта",
+    "unit": "с",
+    "group": "CURRENT_MOTOR"
+  },
+  {
+    "key": "VOLTAGE_BUS_value",
+    "name": "VOLTAGE_BUS · Напряжение",
+    "unit": "V",
+    "group": "VOLTAGE_BUS"
+  },
+  {
+    "key": "VOLTAGE_BUS_q",
+    "name": "VOLTAGE_BUS · качество",
+    "unit": "код",
+    "group": "VOLTAGE_BUS"
+  },
+  {
+    "key": "VOLTAGE_BUS_t",
+    "name": "VOLTAGE_BUS · время отсчёта",
+    "unit": "с",
+    "group": "VOLTAGE_BUS"
+  },
+  {
+    "key": "FUEL_FLOW_value",
+    "name": "FUEL_FLOW · Расход топлива",
+    "unit": "kg/s",
+    "group": "FUEL_FLOW"
+  },
+  {
+    "key": "FUEL_FLOW_q",
+    "name": "FUEL_FLOW · качество",
+    "unit": "код",
+    "group": "FUEL_FLOW"
+  },
+  {
+    "key": "FUEL_FLOW_t",
+    "name": "FUEL_FLOW · время отсчёта",
+    "unit": "с",
+    "group": "FUEL_FLOW"
+  },
+  {
+    "key": "SOC_EST_value",
+    "name": "SOC_EST · Оценка заряда",
+    "unit": "fraction",
+    "group": "SOC_EST"
+  },
+  {
+    "key": "SOC_EST_q",
+    "name": "SOC_EST · качество",
+    "unit": "код",
+    "group": "SOC_EST"
+  },
+  {
+    "key": "SOC_EST_t",
+    "name": "SOC_EST · время отсчёта",
+    "unit": "с",
+    "group": "SOC_EST"
+  },
+  {
+    "key": "AIRSPEED_value",
+    "name": "AIRSPEED · Воздушная скорость",
+    "unit": "m/s",
+    "group": "AIRSPEED"
+  },
+  {
+    "key": "AIRSPEED_q",
+    "name": "AIRSPEED · качество",
+    "unit": "код",
+    "group": "AIRSPEED"
+  },
+  {
+    "key": "AIRSPEED_t",
+    "name": "AIRSPEED · время отсчёта",
+    "unit": "с",
+    "group": "AIRSPEED"
+  },
+  {
+    "key": "RADAR_ALT_value",
+    "name": "RADAR_ALT · Радиовысота",
+    "unit": "m",
+    "group": "RADAR_ALT"
+  },
+  {
+    "key": "RADAR_ALT_q",
+    "name": "RADAR_ALT · качество",
+    "unit": "код",
+    "group": "RADAR_ALT"
+  },
+  {
+    "key": "RADAR_ALT_t",
+    "name": "RADAR_ALT · время отсчёта",
+    "unit": "с",
+    "group": "RADAR_ALT"
+  },
+  {
+    "key": "VIBRO_value",
+    "name": "VIBRO · Вибрация",
+    "unit": "g_rms",
+    "group": "VIBRO"
+  },
+  {
+    "key": "VIBRO_q",
+    "name": "VIBRO · качество",
+    "unit": "код",
+    "group": "VIBRO"
+  },
+  {
+    "key": "VIBRO_t",
+    "name": "VIBRO · время отсчёта",
+    "unit": "с",
+    "group": "VIBRO"
+  },
+  {
+    "key": "TEMP_IMU_value",
+    "name": "TEMP_IMU · Температура",
+    "unit": "degC",
+    "group": "TEMP_IMU"
+  },
+  {
+    "key": "TEMP_IMU_q",
+    "name": "TEMP_IMU · качество",
+    "unit": "код",
+    "group": "TEMP_IMU"
+  },
+  {
+    "key": "TEMP_IMU_t",
+    "name": "TEMP_IMU · время отсчёта",
+    "unit": "с",
+    "group": "TEMP_IMU"
+  },
+  {
+    "key": "MAG2_Bx",
+    "name": "MAG2 · Bx",
+    "unit": "uT",
+    "group": "MAG2"
+  },
+  {
+    "key": "MAG2_By",
+    "name": "MAG2 · By",
+    "unit": "uT",
+    "group": "MAG2"
+  },
+  {
+    "key": "MAG2_Bz",
+    "name": "MAG2 · Bz",
+    "unit": "uT",
+    "group": "MAG2"
+  },
+  {
+    "key": "MAG2_q",
+    "name": "MAG2 · качество",
+    "unit": "код",
+    "group": "MAG2"
+  },
+  {
+    "key": "MAG2_t",
+    "name": "MAG2 · время отсчёта",
+    "unit": "с",
+    "group": "MAG2"
+  },
+  {
+    "key": "GNSS_VEL_vx",
+    "name": "GNSS_VEL · vx",
+    "unit": "m/s",
+    "group": "GNSS_VEL"
+  },
+  {
+    "key": "GNSS_VEL_vy",
+    "name": "GNSS_VEL · vy",
+    "unit": "m/s",
+    "group": "GNSS_VEL"
+  },
+  {
+    "key": "GNSS_VEL_vz",
+    "name": "GNSS_VEL · vz",
+    "unit": "m/s",
+    "group": "GNSS_VEL"
+  },
+  {
+    "key": "GNSS_VEL_q",
+    "name": "GNSS_VEL · качество",
+    "unit": "код",
+    "group": "GNSS_VEL"
+  },
+  {
+    "key": "GNSS_VEL_t",
+    "name": "GNSS_VEL · время отсчёта",
+    "unit": "с",
+    "group": "GNSS_VEL"
+  },
+  {
+    "key": "BARO_ALT_value",
+    "name": "BARO_ALT · Баровысота",
+    "unit": "m",
+    "group": "BARO_ALT"
+  },
+  {
+    "key": "BARO_ALT_q",
+    "name": "BARO_ALT · качество",
+    "unit": "код",
+    "group": "BARO_ALT"
+  },
+  {
+    "key": "BARO_ALT_t",
+    "name": "BARO_ALT · время отсчёта",
+    "unit": "с",
+    "group": "BARO_ALT"
+  },
+  {
+    "key": "computer_flags",
+    "name": "Биты: GNSS 1, привод 2, АКБ 4",
+    "unit": "код",
+    "group": "Бортовой компьютер"
+  },
+  {
+    "key": "valid_channels",
+    "name": "Достоверные каналы",
+    "unit": "шт.",
+    "group": "Бортовой компьютер"
+  },
+  {
+    "key": "field_E",
+    "name": "Внешнее поле E",
+    "unit": "мкТл",
+    "group": "Магнитное поле"
+  },
+  {
+    "key": "field_N",
+    "name": "Внешнее поле N",
+    "unit": "мкТл",
+    "group": "Магнитное поле"
+  },
+  {
+    "key": "field_U",
+    "name": "Внешнее поле U",
+    "unit": "мкТл",
+    "group": "Магнитное поле"
+  },
+  {
+    "key": "bus_field",
+    "name": "Наводка по Z у MAG1",
+    "unit": "мкТл",
+    "group": "Магнитное поле"
+  },
+  {
+    "key": "error",
+    "name": "Ошибка БИНС с коррекцией",
+    "unit": "м",
+    "group": "Навигация"
+  },
+  {
+    "key": "pure_error",
+    "name": "Ошибка чистой БИНС",
+    "unit": "м",
+    "group": "Навигация"
+  }
+]

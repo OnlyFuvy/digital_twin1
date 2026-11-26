@@ -31,7 +31,8 @@ class NavigationTests(unittest.TestCase):
         c=load_config();c['vehicle']['cruise_ms']=50
         s=load_sensors(c)
         self.assertEqual(next(x for x in s if x['id']=='GNSS1')['rate_hz'],25)
-        self.assertGreaterEqual(next(x for x in s if x['id']=='LIDAR_DOWN')['rate_hz'],67)
+        self.assertGreaterEqual(next(x for x in s if x['id']=='LIDAR_FRONT')['rate_hz'],67)
+        self.assertEqual(next(x for x in s if x['id']=='US_DOWN')['rate_hz'],6.7)
 
     def test_noise_is_reproducible(self):
         c=load_config();r=time_parameterize(build_route(c),c);integrate_energy(r,c)

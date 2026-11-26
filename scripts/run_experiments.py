@@ -1,5 +1,7 @@
 """Воспроизведение контрольного и стрессовых сценариев из корня проекта."""
 import csv
+import gzip
+import shutil
 import json
 import sys
 from pathlib import Path
@@ -42,6 +44,11 @@ def main():
         r,s,n,rep=simulate(c,out,with_navigation=name in ('nominal','gnss_dropout'),record=name=='gnss_dropout')
         save_figures(r,s,n,rep,out/'figures')
         if name=='gnss_dropout':
+            raw = out/'telemetry_10hz.csv'
+            with raw.open('rb') as source, (out/'telemetry_10hz.csv.gz').open('wb') as target:
+                with gzip.GzipFile(filename='',mode='wb',fileobj=target,mtime=0) as compressed:
+                    shutil.copyfileobj(source,compressed)
+            raw.unlink()
             fig=create_dashboard(r,s,rep)
             fig._twin_controls[0].set_val(325)
             fig.savefig(out/'figures/dashboard_2d.png',dpi=150);plt.close(fig)

@@ -80,12 +80,12 @@
       "kind": "physical_model"
     },
     {
-      "id": "LIDAR_DOWN",
-      "type": "LIDAR_DOWN",
+      "id": "US_DOWN",
+      "type": "ULTRASOUND",
       "x": 0.0,
       "y": 0.0,
       "z": -0.25,
-      "rate_hz": 50,
+      "rate_hz": 6.7,
       "status": "simulated",
       "components": 1,
       "kind": "physical_model"

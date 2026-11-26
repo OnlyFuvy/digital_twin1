@@ -20,7 +20,7 @@ def main(argv=None):
         if args.command=='memory':
             from .config import load_sensors
             from .telemetry import memory_budget
-            print(json.dumps(memory_budget(args.hours*3600,load_sensors(),load_config()),ensure_ascii=False,indent=2));return 0
+            print(json.dumps(memory_budget(args.hours*3600,load_sensors(load_config()),load_config()),ensure_ascii=False,indent=2));return 0
         if args.command=='replay':
             from .gui import replay
             replay(Path(args.directory));return 0

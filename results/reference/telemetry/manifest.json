@@ -102,16 +102,16 @@
       "invalid_samples": 0
     },
     {
-      "id": "LIDAR_DOWN",
+      "id": "US_DOWN",
       "channel": 8,
       "components": 1,
-      "rate_hz": 50,
-      "samples": 66759,
-      "bytes": 1335180,
+      "rate_hz": 6.7,
+      "samples": 8946,
+      "bytes": 178920,
       "units": [
         "m"
       ],
-      "invalid_samples": 0
+      "invalid_samples": 8946
     },
     {
       "id": "LIDAR_FRONT",
@@ -339,5 +339,5 @@
       "invalid_samples": 0
     }
   ],
-  "total_bytes": 42618936
+  "total_bytes": 41462676
 }

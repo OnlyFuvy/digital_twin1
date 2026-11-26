@@ -6,6 +6,7 @@ from .config import load_sensors
 from .route import build_route,time_parameterize,collision_checks
 from .energy import integrate_energy
 from .sensors import simulate_sensors,interpolate
+from .journal import make_journal,save_journal
 from .navigation import navigate
 from .telemetry import memory_budget,save_streams
 
@@ -25,7 +26,7 @@ def simulate(c,output=None,with_navigation=True,record=False):
         'canopy_clearance':canopy_margin>=c['environment']['min_canopy_clearance_m'],
         'fuel_reserve_3_percent':energy['reserve_passed'],
         'engine_power':energy['power_passed'],
-        'battery_remaining':energy['final_soc']>=0,
+        'battery_remaining':energy['battery_shortfall_wh']==0,
         'bank_limit':bank<=c['vehicle']['max_bank_deg']+.1,
         'climb_limit':max_climb<=c['vehicle']['max_climb_ms']+.02,
         'ceiling':float(r['z'].max())<=c['vehicle']['ceiling_m'],
@@ -40,9 +41,13 @@ def simulate(c,output=None,with_navigation=True,record=False):
             min_canopy_clearance_m=canopy_margin,obstacles=r['obstacles'],collision_checks=collision),
         energy=energy,memory=budget,memory_90_min=memory_budget(5400,specs,c),memory_5_hours=memory_budget(18000,specs,c),
         navigation=nav['metrics'] if nav else None,checks=checks,passed=all(checks.values()),
+        sensor_layout=specs,
         sensors=[dict(id=k,rate_hz=s['rate_hz'],samples=len(s['t']),units=s['units'],invalid=int(np.count_nonzero(s['quality']))) for k,s in streams.items()])
     if output:
         output=Path(output);output.mkdir(parents=True,exist_ok=True)
+        columns, samples = make_journal(r, streams, nav, c)
+        save_journal(output, columns, samples)
+        report['journal'] = dict(step_s=0.1, rows=len(samples), columns=len(columns))
         if record:
             rate=c['telemetry']['state_hz'];t=np.arange(int(np.floor(r['t'][-1]*rate))+1)/rate
             values=np.column_stack([r['x'],r['y'],r['z'],r['velocity'],r['euler'],r['fuel_kg'],r['power_kw'],r['soc'],r['agl'],r['mass_kg'],r['airspeed'],r['speed']])

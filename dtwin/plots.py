@@ -27,13 +27,13 @@ def route_map(ax,r):
 DASHBOARD_SIGNALS = (
     ('IMU1', 'Удельная сила X корпуса', 'м/с²'),
     ('FUEL_FLOW', 'Часовой расход', 'кг/ч'),
-    ('LIDAR_DOWN', 'Дальность по лучу до крон', 'м'),
+    ('US_DOWN', 'УЗ-дальность до поверхности', 'м'),
     ('TEMP_BATT', 'Температура батареи', '°C'),
 )
 
 
 def signal_plot(ax, sid, stream, configuration):
-    label, unit = next((label, unit) for key, label, unit in DASHBOARD_SIGNALS if key == sid)
+    label, unit = next((label, unit) for key, label, unit in (*DASHBOARD_SIGNALS, ('LIDAR_DOWN','Дальность до крон (архив)','м')) if key == sid)
     if stream is not None and len(stream['t']):
         step = max(1, int(stream['rate_hz'] / 5))
         values = stream['values'][::step, 0]
@@ -42,6 +42,8 @@ def signal_plot(ax, sid, stream, configuration):
         if sid == 'FUEL_FLOW':
             values = values * 3600
         ax.plot(stream['t'][::step] / 60, values, color=TEAL, lw=.8)
+        if sid == 'US_DOWN' and not np.isfinite(values).any():
+            ax.text(.5,.55,'Нет эха в рабочем диапазоне',ha='center',transform=ax.transAxes,fontsize=9)
     else:
         ax.text(.5, .5, 'Нет записанных данных', ha='center', va='center',
                 fontsize=9, transform=ax.transAxes)
@@ -100,4 +102,6 @@ def save_figures(r,streams,nav,report,out):
     for ax,(sid,_,_) in zip(axes.flat,DASHBOARD_SIGNALS):
         signal_plot(ax,sid,streams[sid],report['configuration'])
     fig.tight_layout();save(fig,'sensor_signals')
+    from .scene import save_scenes
+    save_scenes(r, [s['spec'] for s in streams.values()], out)
     return paths

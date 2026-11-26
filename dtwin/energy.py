@@ -1,4 +1,5 @@
 """Расчёт потребной мощности, топлива ДВС и заряда бортовой батареи."""
+from .onboard import electrical_bus, govern_drive
 import copy
 import numpy as np
 
@@ -44,16 +45,14 @@ def integrate_energy(r,c):
     # Та же квадратура левых прямоугольников, что и в балансе топлива.
     shaft_kwh=float(np.dot(power[:-1],np.diff(t))/3600+hover_kw*ground_phase_s/3600)
     reserve_kg=v['fuel_kg']*e['reserve_fraction']
-    battery_load=e['hotel_power_w']-e['generator_w']
-    soc=e['initial_soc']-battery_load*(t+ground_phase_s/2)/3600/e['battery_wh']
-    voltage=24+4*np.clip(soc,0,1)
-    current=battery_load/voltage
-    temp_batt=env['temperature_c']+15+current**2*.08*(1-np.exp(-t/500))
+    bus, battery = electrical_bus(t, r['euler'][:,0], temp-273.15, e, ground_phase_s)
+    r.update(bus)
+    r.update(govern_drive(t, power, c))
     density=e.get('fuel_density_kg_l',.75);capacity=e.get('tank_capacity_l')
     initial_l=v['fuel_kg']/density
     peak_kw=float(max(power.max(),hover_kw))
     r.update(fuel_kg=fuel,mass_kg=mass,power_kw=power,fuel_flow_kgs=flow,
-             soc=soc,voltage=voltage,current=current,temp_batt=temp_batt,airspeed=airspeed,rho=rho)
+             ambient_c=temp-273.15,airspeed=airspeed,rho=rho)
     return dict(initial_fuel_kg=v['fuel_kg'],initial_fuel_l=initial_l,
         final_fuel_kg=float(final_fuel),final_fuel_l=float(final_fuel/density),
         final_fuel_percent=float(100*final_fuel/v['fuel_kg']),reserve_kg=reserve_kg,
@@ -65,7 +64,7 @@ def integrate_energy(r,c):
         shaft_energy_kwh=shaft_kwh,peak_power_kw=peak_kw,hover_power_kw=float(hover_kw),
         max_power_kw=v['max_power_kw'],power_passed=bool(peak_kw<=v['max_power_kw']),
         phase_allowance_s=ground_phase_s,phase_allowance_fuel_kg=float(phase_fuel),
-        final_soc=float(soc[-1]-battery_load*ground_phase_s/2/3600/e['battery_wh']),
+        **battery,
         initial_mass_kg=dry+v['fuel_kg'],final_mass_kg=dry+final_fuel,
         total_duration_s=float(t[-1]-t[0]+ground_phase_s),
         model='Учебная квазистационарная оценка; параметры не откалиброваны по полётам')

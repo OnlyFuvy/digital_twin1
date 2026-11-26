@@ -41,6 +41,23 @@ def front_lidar(pos,direction,r,c):
     return ranges
 
 
+def ultrasonic_echo(distance, temperature_c, cfg, rng):
+    """Двухходовое время эха до локальной поверхности, с временным шумом."""
+    sound_speed = 331.3 + 0.606 * temperature_c
+    echo_s = 2 * distance / sound_speed + rng.normal(0, 0.00004, len(distance))
+    valid = (distance >= cfg['ultrasound_min_m']) & (distance <= cfg['ultrasound_max_m'])
+    return np.where(valid, echo_s * sound_speed / 2, np.nan), np.where(valid, 0, 2).astype(np.uint32)
+
+
+def magnetic_components(time, rotation, current, side, env):
+    """Фон в ENU, внешняя гармоника по востоку и наводка от бортового тока в FLU."""
+    external = np.tile(np.asarray(env['magnetic_enu_ut'], dtype=float), (len(time), 1))
+    external[:, 0] += env['interference_ut'] * np.sin(2*np.pi*env['interference_hz']*time)
+    body = np.einsum('nji,nj->ni', rotation, external)
+    body[:, 2] += np.sign(side)*current*env['wire_coupling_ut_per_a']
+    return body
+
+
 def simulate_sensors(r,c,specs):
     """Интерполировать состояние на частоты каналов и добавить погрешности."""
     streams={}; cfg=c['sensors']
@@ -72,21 +89,27 @@ def simulate_sensors(r,c,specs):
         elif sid in ('BARO1','BARO2'):
             values=101325*np.maximum(1-p[:,2]/44330,1e-5)**5.255+rng.normal(0,2.,len(t));units=['Pa']
         elif sid in ('MAG1','MAG2'):
-            values=np.einsum('nji,j->ni',R,np.array([18.,2.,-48.]))+rng.normal(0,.15,(len(t),3));units=['uT']*3
-        elif sid in ('LIDAR_DOWN','RADAR_ALT'):
-            surface=terrain(p[:,0],p[:,1])+(canopy(p[:,0],p[:,1]) if sid=='LIDAR_DOWN' else 0.)
-            values=(p[:,2]-surface)/np.maximum(R[:,2,2],.1)+rng.normal(0,.05 if sid=='LIDAR_DOWN' else .3,len(t))
-            valid[values>(120 if sid=='LIDAR_DOWN' else 1500)]=2;units=['m']
+            field = magnetic_components(t, R, sample('current'), arm[1], c['environment'])
+            values = field + rng.normal(0,.15,field.shape)
+            units=['uT']*3
+        elif sid=='US_DOWN':
+            surface = terrain(p[:,0],p[:,1])+canopy(p[:,0],p[:,1])
+            distance = (p[:,2]-surface)/np.maximum(R[:,2,2],.1)
+            values,valid = ultrasonic_echo(distance,sample('ambient_c'),cfg,rng)
+            units=['m']
+        elif sid=='RADAR_ALT':
+            values=(p[:,2]-terrain(p[:,0],p[:,1]))/np.maximum(R[:,2,2],.1)+rng.normal(0,.3,len(t))
+            valid[values>1500]=2;units=['m']
         elif sid=='LIDAR_FRONT':
             values=front_lidar(p,R[:,:,0],r,c);valid[values>=200]=2
             values+=rng.normal(0,.05,len(t));units=['m']
-        elif sid=='RPM':values=5200+6*sample('power_kw')+rng.normal(0,8,len(t));units=['rpm']
+        elif sid=='RPM':values=sample('engine_rpm')+rng.normal(0,8,len(t));units=['rpm']
         elif sid=='PWR':values=np.column_stack((sample('power_kw')*1000,sample('voltage'),sample('current')));units=['W','V','A']
         elif sid=='ADC_BATT':values=np.rint(np.clip(sample('voltage')/36,0,1)*4095);units=['count']
         elif sid=='TEMP_BATT':values=sample('temp_batt')+rng.normal(0,.2,len(t));units=['degC']
         elif sid=='CURRENT_MOTOR':
             # Историческое имя канала: измеряется ток сервоприводов.
-            values=(80+20*np.abs(eul[:,0]))/sample('voltage')+rng.normal(0,.02,len(t));units=['A']
+            values=sample('servo_w')/sample('voltage')+rng.normal(0,.02,len(t));units=['A']
         elif sid=='VOLTAGE_BUS':values=sample('voltage')+rng.normal(0,.02,len(t));units=['V']
         elif sid=='FUEL_FLOW':values=np.maximum(0,sample('fuel_flow_kgs')+rng.normal(0,.00001,len(t)));units=['kg/s']
         elif sid=='SOC_EST':
@@ -96,7 +119,7 @@ def simulate_sensors(r,c,specs):
             values=np.clip(r['soc'][0]-np.interp(t,pt,charge)/(c['energy']['battery_wh']/28*3600),0,1);units=['fraction']
         elif sid=='AIRSPEED':values=np.maximum(0,sample('airspeed')+rng.normal(0,.2,len(t)));units=['m/s']
         elif sid=='VIBRO':values=.12+.002*sample('power_kw')+.015*np.sin(2*np.pi*18*t)+rng.normal(0,.008,len(t));units=['g_rms']
-        elif sid=='TEMP_IMU':values=c['environment']['temperature_c']+25+8*(1-np.exp(-t/400))+rng.normal(0,.1,len(t));units=['degC']
+        elif sid=='TEMP_IMU':values=sample('ambient_c')+25+8*(1-np.exp(-t/400))+rng.normal(0,.1,len(t));units=['degC']
         elif sid=='GNSS_VEL':
             gnss=streams['GNSS1']; values=np.gradient(gnss['values'],gnss['t'],axis=0)
             valid=np.where(np.isfinite(values).all(axis=1),0,1).astype(np.uint32);units=['m/s']*3

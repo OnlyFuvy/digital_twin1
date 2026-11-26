@@ -1,5 +1,6 @@
 """Автономный двумерный проигрыватель с одновременным показом всех графиков."""
 import json
+import matplotlib
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -68,7 +69,10 @@ def create_dashboard(r, streams, report):
 
     cursors = [ax.axvline(0, color=ORANGE, lw=1) for ax in (profile, fuel)]
     signal_axes = {}
-    for index, (sid, label, unit) in enumerate(DASHBOARD_SIGNALS):
+    signals = list(DASHBOARD_SIGNALS)
+    if 'US_DOWN' not in streams and 'LIDAR_DOWN' in streams:
+        signals[2] = ('LIDAR_DOWN', 'Дальность до крон (архив)', 'м')
+    for index, (sid, label, unit) in enumerate(signals):
         ax = fig.add_subplot(grid[1 + index // 2, 2 + index % 2])
         signal_axes[sid] = ax
         stream = streams.get(sid)
@@ -136,12 +140,20 @@ def launch(c, out, with_navigation=True, record=False):
     from .simulation import simulate
     print('Расчёт модели. Обычно требуется до минуты…')
     r, s, n, report = simulate(c, out, with_navigation, record)
-    create_dashboard(r, s, report)
-    plt.show()
+    if matplotlib.get_backend().lower() == 'agg':
+        create_dashboard(r, s, report)
+        plt.show()
+    else:
+        from .desktop import open_workbench
+        open_workbench(out)
     return report
 
 
 def replay(directory):
+    if (directory / 'telemetry_columns.json').exists() and matplotlib.get_backend().lower() != 'agg':
+        from .desktop import open_workbench
+        open_workbench(directory)
+        return
     report = json.loads((directory / 'results.json').read_text(encoding='utf-8'))
     a = np.genfromtxt(directory / 'trajectory.csv', delimiter=',', names=True)
     r = {key: a[col] for key, col in [
@@ -155,7 +167,10 @@ def replay(directory):
         import csv
         with samples.open(encoding='utf-8') as f:
             rows = list(csv.DictReader(f))
-        for sid, _, unit in DASHBOARD_SIGNALS:
+        signals = list(DASHBOARD_SIGNALS)
+        if any(row['channel']=='LIDAR_DOWN' for row in rows):
+            signals[2] = ('LIDAR_DOWN', 'Дальность до крон (архив)', 'м')
+        for sid, _, unit in signals:
             selected = [row for row in rows if row['channel'] == sid]
             streams[sid] = dict(
                 t=np.array([float(z['t_s']) for z in selected]),

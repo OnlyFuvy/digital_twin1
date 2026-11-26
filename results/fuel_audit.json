@@ -51,7 +51,7 @@
       "ceiling_m": 2300.0
     },
     "environment": {
-      "temperature_c": -20.0,
+      "temperature_c": 20.0,
       "wind_ms": [
         4.0,
         -2.0,
@@ -63,7 +63,15 @@
       "obstacle_height_m": 70.0,
       "bridge_bottom_agl_m": 85.0,
       "bridge_opening_width_m": 100.0,
-      "bridge_half_thickness_m": 8.0
+      "bridge_half_thickness_m": 8.0,
+      "magnetic_enu_ut": [
+        18.0,
+        2.0,
+        -48.0
+      ],
+      "interference_ut": 1.5,
+      "interference_hz": 0.2,
+      "wire_coupling_ut_per_a": 0.15
     },
     "energy": {
       "reserve_fraction": 0.03,
@@ -75,8 +83,9 @@
       "transmission_efficiency": 0.88,
       "battery_wh": 1120.0,
       "initial_soc": 0.9,
-      "hotel_power_w": 350.0,
-      "generator_w": 300.0
+      "hotel_power_w": 270.0,
+      "generator_w": 300.0,
+      "computer_w": 28.0
     },
     "sensors": {
       "imu_hz": 200,
@@ -94,33 +103,42 @@
       ],
       "gnss_sigma_m": 1.2,
       "dropout_start_s": 300.0,
-      "dropout_end_s": 360.0
+      "dropout_end_s": 360.0,
+      "ultrasound_min_m": 0.3,
+      "ultrasound_max_m": 5.0
     },
     "telemetry": {
       "state_hz": 20.0,
       "state_components": 16,
       "header_bytes": 16,
       "storage_margin": 1.3
+    },
+    "drive": {
+      "gear_ratio": 12.0,
+      "rotor_target_rpm": 450.0,
+      "governor_gain": 0.8,
+      "speed_response": 0.35,
+      "time_constant_s": 1.2
     }
   },
   "minimum": {
     "nominal": {
       "feasible": true,
-      "minimum_initial_fuel_kg": 4.559917449951172,
-      "minimum_initial_fuel_l": 6.0798899332682295,
-      "final_fuel_kg": 0.13680835406382563,
-      "reserve_kg": 0.13679752349853516,
-      "fuel_required_kg": 4.423109095887346,
+      "minimum_initial_fuel_kg": 4.656887054443359,
+      "minimum_initial_fuel_l": 6.2091827392578125,
+      "final_fuel_kg": 0.1397328722427318,
+      "reserve_kg": 0.13970661163330078,
+      "fuel_required_kg": 4.517154182200628,
       "power_passed": true,
       "tolerance_kg": 0.0001
     },
     "strong_wind": {
       "feasible": true,
-      "minimum_initial_fuel_kg": 9.537664413452148,
-      "minimum_initial_fuel_l": 12.716885884602865,
-      "final_fuel_kg": 0.2861738993217422,
-      "reserve_kg": 0.28612993240356444,
-      "fuel_required_kg": 9.251490514130406,
+      "minimum_initial_fuel_kg": 8.775983810424805,
+      "minimum_initial_fuel_l": 11.701311747233072,
+      "final_fuel_kg": 0.2633175993503425,
+      "reserve_kg": 0.26327951431274416,
+      "fuel_required_kg": 8.512666211074462,
       "power_passed": false,
       "tolerance_kg": 0.0001
     }
@@ -130,12 +148,12 @@
       "scenario": "nominal",
       "initial_fuel_kg": 1.0,
       "initial_fuel_l": 1.3333333333333333,
-      "fuel_required_kg": 4.40140149222444,
+      "fuel_required_kg": 4.4921296942373035,
       "final_fuel_kg": 0.0,
-      "fuel_shortfall_kg": 3.4014014922244398,
+      "fuel_shortfall_kg": 3.4921296942373035,
       "reserve_kg": 0.03,
       "reserve_passed": false,
-      "peak_power_kw": 48.0106604610311,
+      "peak_power_kw": 45.98281596145769,
       "power_passed": true,
       "initial_mass_kg": 369.0
     },
@@ -143,12 +161,12 @@
       "scenario": "nominal",
       "initial_fuel_kg": 5.0,
       "initial_fuel_l": 6.666666666666667,
-      "fuel_required_kg": 4.427097238179511,
-      "final_fuel_kg": 0.5729027618204894,
+      "fuel_required_kg": 4.520651642687835,
+      "final_fuel_kg": 0.47934835731216463,
       "fuel_shortfall_kg": 0.0,
       "reserve_kg": 0.15,
       "reserve_passed": true,
-      "peak_power_kw": 48.16913665879333,
+      "peak_power_kw": 46.159258829888984,
       "power_passed": true,
       "initial_mass_kg": 373.0
     },
@@ -156,12 +174,12 @@
       "scenario": "nominal",
       "initial_fuel_kg": 10.0,
       "initial_fuel_l": 13.333333333333334,
-      "fuel_required_kg": 4.472673691960372,
-      "final_fuel_kg": 5.527326308039628,
+      "fuel_required_kg": 4.571907934130939,
+      "final_fuel_kg": 5.428092065869061,
       "fuel_shortfall_kg": 0.0,
       "reserve_kg": 0.3,
       "reserve_passed": true,
-      "peak_power_kw": 48.439273944131564,
+      "peak_power_kw": 46.46240953888289,
       "power_passed": true,
       "initial_mass_kg": 378.0
     },
@@ -169,12 +187,12 @@
       "scenario": "nominal",
       "initial_fuel_kg": 60.0,
       "initial_fuel_l": 80.0,
-      "fuel_required_kg": 4.954901999752041,
-      "final_fuel_kg": 55.04509800024796,
+      "fuel_required_kg": 5.11387305680378,
+      "final_fuel_kg": 54.88612694319622,
       "fuel_shortfall_kg": 0.0,
       "reserve_kg": 1.7999999999999998,
       "reserve_passed": true,
-      "peak_power_kw": 51.29337817112361,
+      "peak_power_kw": 49.669420697962465,
       "power_passed": true,
       "initial_mass_kg": 428.0
     },
@@ -182,12 +200,12 @@
       "scenario": "strong_wind",
       "initial_fuel_kg": 1.0,
       "initial_fuel_l": 1.3333333333333333,
-      "fuel_required_kg": 9.219487144961494,
+      "fuel_required_kg": 8.479665175947522,
       "final_fuel_kg": 0.0,
-      "fuel_shortfall_kg": 8.219487144961494,
+      "fuel_shortfall_kg": 7.479665175947522,
       "reserve_kg": 0.03,
       "reserve_passed": false,
-      "peak_power_kw": 153.60826500426006,
+      "peak_power_kw": 136.38681033473094,
       "power_passed": false,
       "initial_mass_kg": 369.0
     },
@@ -195,12 +213,12 @@
       "scenario": "strong_wind",
       "initial_fuel_kg": 5.0,
       "initial_fuel_l": 6.666666666666667,
-      "fuel_required_kg": 9.229819198865995,
+      "fuel_required_kg": 8.49171496406671,
       "final_fuel_kg": 0.0,
-      "fuel_shortfall_kg": 4.229819198865995,
+      "fuel_shortfall_kg": 3.491714964066709,
       "reserve_kg": 0.15,
       "reserve_passed": false,
-      "peak_power_kw": 153.63066626346452,
+      "peak_power_kw": 136.4256055319891,
       "power_passed": false,
       "initial_mass_kg": 373.0
     },
@@ -208,12 +226,12 @@
       "scenario": "strong_wind",
       "initial_fuel_kg": 10.0,
       "initial_fuel_l": 13.333333333333334,
-      "fuel_required_kg": 9.254071017691299,
-      "final_fuel_kg": 0.7459289823087012,
+      "fuel_required_kg": 8.520414425377677,
+      "final_fuel_kg": 1.4795855746223232,
       "fuel_shortfall_kg": 0.0,
       "reserve_kg": 0.3,
       "reserve_passed": true,
-      "peak_power_kw": 153.80887631097985,
+      "peak_power_kw": 136.62294828433397,
       "power_passed": false,
       "initial_mass_kg": 378.0
     },
@@ -221,12 +239,12 @@
       "scenario": "strong_wind",
       "initial_fuel_kg": 60.0,
       "initial_fuel_l": 80.0,
-      "fuel_required_kg": 9.549082814233559,
-      "final_fuel_kg": 50.45091718576644,
+      "fuel_required_kg": 8.855409361501845,
+      "final_fuel_kg": 51.14459063849816,
       "fuel_shortfall_kg": 0.0,
       "reserve_kg": 1.7999999999999998,
       "reserve_passed": true,
-      "peak_power_kw": 155.67939282761495,
+      "peak_power_kw": 138.6986561586681,
       "power_passed": false,
       "initial_mass_kg": 428.0
     }

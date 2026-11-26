@@ -9,6 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def load_config(path=None):
     data = json.loads(Path(path or ROOT / 'config/mission.json').read_text(encoding='utf-8'))
+    # Совместимость с конфигурациями до появления отдельного компьютера и привода.
+    defaults = json.loads((ROOT / 'config/mission.json').read_text(encoding='utf-8'))
+    if 'computer_w' not in data['energy']:
+        data['energy']['hotel_power_w'] = max(0., data['energy']['hotel_power_w']-80.)
+    for group in ('drive', 'energy', 'environment', 'sensors'):
+        data[group] = {**defaults[group], **data.get(group, {})}
     validate(data)
     return data
 
@@ -72,6 +78,15 @@ def validate(c):
     if not 0<v['max_bank_deg']<70:raise ValueError('Допустимый крен должен находиться между 0 и 70 градусами')
     if not -100<c['environment']['temperature_c']<60:raise ValueError('Температура вне области применимости модели')
     if len(c['environment']['wind_ms'])!=3:raise ValueError('Вектор ветра должен содержать три компоненты')
+    if any(c['drive'][k] <= 0 for k in ('gear_ratio','rotor_target_rpm','speed_response','time_constant_s')) or c['drive']['governor_gain'] < 0:
+        raise ValueError('Некорректные параметры привода или регулятора')
+    if any(e[k] < 0 for k in ('computer_w','hotel_power_w','generator_w')):
+        raise ValueError('Мощность оборудования должна быть неотрицательной')
+    env=c['environment']
+    if len(env['magnetic_enu_ut']) != 3 or any(env[k]<0 for k in ('interference_ut','interference_hz','wire_coupling_ut_per_a')):
+        raise ValueError('Проверьте параметры магнитного поля')
+    if not 0 < c['sensors']['ultrasound_min_m'] < c['sensors']['ultrasound_max_m']:
+        raise ValueError('Некорректный диапазон ультразвукового датчика')
     return c
 
 

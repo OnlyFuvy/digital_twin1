@@ -30,7 +30,7 @@ class GuiTests(unittest.TestCase):
     def test_all_four_signals_are_visible_immediately(self):
         fig = create_dashboard(self.r, self.streams, {})
         axes = fig._twin_axes['signals']
-        self.assertEqual(set(axes), {'IMU1', 'FUEL_FLOW', 'LIDAR_DOWN', 'TEMP_BATT'})
+        self.assertEqual(set(axes), {'IMU1', 'FUEL_FLOW', 'US_DOWN', 'TEMP_BATT'})
         self.assertTrue(all(ax.name != '3d' for ax in fig.axes))
         for sid, ax in axes.items():
             self.assertTrue(ax.get_visible())

@@ -9,7 +9,7 @@
       "actual_exit_code": 0,
       "passed": true,
       "failed_checks": [],
-      "verified_binary_bytes": 42618936
+      "verified_binary_bytes": 41462676
     },
     {
       "name": "low_fuel",
@@ -72,7 +72,7 @@
       "failed_checks": [
         "engine_power"
       ],
-      "verified_binary_bytes": 42618936
+      "verified_binary_bytes": 41462676
     },
     {
       "name": "help",
@@ -94,7 +94,7 @@
       "expected_exit_code": 0,
       "actual_exit_code": 0,
       "passed": true,
-      "binary_bytes": 574560648
+      "binary_bytes": 558972648
     },
     {
       "name": "invalid_duration",

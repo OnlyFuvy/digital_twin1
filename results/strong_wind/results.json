@@ -51,7 +51,7 @@
       "ceiling_m": 2300.0
     },
     "environment": {
-      "temperature_c": -20.0,
+      "temperature_c": 20.0,
       "wind_ms": [
         -18.0,
         8.0,
@@ -63,7 +63,15 @@
       "obstacle_height_m": 70.0,
       "bridge_bottom_agl_m": 85.0,
       "bridge_opening_width_m": 100.0,
-      "bridge_half_thickness_m": 8.0
+      "bridge_half_thickness_m": 8.0,
+      "magnetic_enu_ut": [
+        18.0,
+        2.0,
+        -48.0
+      ],
+      "interference_ut": 1.5,
+      "interference_hz": 0.2,
+      "wire_coupling_ut_per_a": 0.15
     },
     "energy": {
       "reserve_fraction": 0.03,
@@ -75,8 +83,9 @@
       "transmission_efficiency": 0.88,
       "battery_wh": 1120.0,
       "initial_soc": 0.9,
-      "hotel_power_w": 350.0,
-      "generator_w": 300.0
+      "hotel_power_w": 270.0,
+      "generator_w": 300.0,
+      "computer_w": 28.0
     },
     "sensors": {
       "imu_hz": 200,
@@ -94,13 +103,22 @@
       ],
       "gnss_sigma_m": 1.2,
       "dropout_start_s": 300.0,
-      "dropout_end_s": 360.0
+      "dropout_end_s": 360.0,
+      "ultrasound_min_m": 0.3,
+      "ultrasound_max_m": 5.0
     },
     "telemetry": {
       "state_hz": 20.0,
       "state_components": 16,
       "header_bytes": 16,
       "storage_margin": 1.3
+    },
+    "drive": {
+      "gear_ratio": 12.0,
+      "rotor_target_rpm": 450.0,
+      "governor_gain": 0.8,
+      "speed_response": 0.35,
+      "time_constant_s": 1.2
     }
   },
   "scope": "prescribed airborne trajectory plus 120 s energy allowance for departure and landing",
@@ -283,29 +301,33 @@
   "energy": {
     "initial_fuel_kg": 10.0,
     "initial_fuel_l": 13.333333333333334,
-    "final_fuel_kg": 0.7459289823087012,
-    "final_fuel_l": 0.9945719764116016,
-    "final_fuel_percent": 7.459289823087012,
+    "final_fuel_kg": 1.4795855746223232,
+    "final_fuel_l": 1.9727807661630976,
+    "final_fuel_percent": 14.79585574622323,
     "reserve_kg": 0.3,
     "reserve_passed": true,
-    "fuel_consumed_kg": 9.254071017691299,
-    "fuel_required_kg": 9.254071017691299,
+    "fuel_consumed_kg": 8.520414425377677,
+    "fuel_required_kg": 8.520414425377677,
     "fuel_shortfall_kg": 0.0,
     "reserve_shortfall_kg": 0.0,
     "fuel_density_kg_l": 0.75,
     "tank_capacity_l": null,
     "tank_capacity_checked": false,
     "tank_capacity_passed": null,
-    "shaft_energy_kwh": 28.918971930285323,
-    "peak_power_kw": 153.80887631097985,
-    "hover_power_kw": 40.072959902212126,
+    "shaft_energy_kwh": 26.626295079305276,
+    "peak_power_kw": 136.62294828433397,
+    "hover_power_kw": 42.26776308146303,
     "max_power_kw": 85.0,
     "power_passed": false,
     "phase_allowance_s": 120.0,
-    "phase_allowance_fuel_kg": 0.42744490562359605,
-    "final_soc": 0.8819547567630646,
+    "phase_allowance_fuel_kg": 0.45085613953560566,
+    "battery_used_wh": 31.89531037399479,
+    "battery_final_wh": 976.1046896260052,
+    "battery_shortfall_wh": 0.0,
+    "final_soc": 0.8715220443089332,
+    "computer_energy_wh": 11.317976558205903,
     "initial_mass_kg": 378.0,
-    "final_mass_kg": 368.7459289823087,
+    "final_mass_kg": 369.4795855746223,
     "total_duration_s": 1455.1684146264733,
     "model": "Учебная квазистационарная оценка; параметры не откалиброваны по полётам"
   },
@@ -382,14 +404,14 @@
         "bytes_per_second": 1400
       },
       {
-        "id": "LIDAR_DOWN",
-        "rate_hz": 50,
+        "id": "US_DOWN",
+        "rate_hz": 6.7,
         "components": 1,
         "payload_bytes": 4,
         "packet_bytes": 20,
-        "sample_count": 66759,
-        "total_bytes": 1335180,
-        "bytes_per_second": 1000
+        "sample_count": 8946,
+        "total_bytes": 178920,
+        "bytes_per_second": 134.0
       },
       {
         "id": "LIDAR_FRONT",
@@ -562,10 +584,10 @@
         "bytes_per_second": 1600.0
       }
     ],
-    "bytes_per_second": 31920.0,
-    "binary_bytes": 42618936,
-    "binary_mib": 40.64458465576172,
-    "reserved_mib": 52.83796005249024,
+    "bytes_per_second": 31054.0,
+    "binary_bytes": 41462676,
+    "binary_mib": 39.54188919067383,
+    "reserved_mib": 51.40445594787598,
     "margin": 1.3,
     "duration_s": 1335.1684146264733
   },
@@ -642,14 +664,14 @@
         "bytes_per_second": 1400
       },
       {
-        "id": "LIDAR_DOWN",
-        "rate_hz": 50,
+        "id": "US_DOWN",
+        "rate_hz": 6.7,
         "components": 1,
         "payload_bytes": 4,
         "packet_bytes": 20,
-        "sample_count": 270001,
-        "total_bytes": 5400020,
-        "bytes_per_second": 1000
+        "sample_count": 36181,
+        "total_bytes": 723620,
+        "bytes_per_second": 134.0
       },
       {
         "id": "LIDAR_FRONT",
@@ -822,10 +844,10 @@
         "bytes_per_second": 1600.0
       }
     ],
-    "bytes_per_second": 31920.0,
-    "binary_bytes": 172368648,
-    "binary_mib": 164.38355255126953,
-    "reserved_mib": 213.6986183166504,
+    "bytes_per_second": 31054.0,
+    "binary_bytes": 167692248,
+    "binary_mib": 159.92378997802734,
+    "reserved_mib": 207.90092697143555,
     "margin": 1.3,
     "duration_s": 5400
   },
@@ -902,14 +924,14 @@
         "bytes_per_second": 1400
       },
       {
-        "id": "LIDAR_DOWN",
-        "rate_hz": 50,
+        "id": "US_DOWN",
+        "rate_hz": 6.7,
         "components": 1,
         "payload_bytes": 4,
         "packet_bytes": 20,
-        "sample_count": 900001,
-        "total_bytes": 18000020,
-        "bytes_per_second": 1000
+        "sample_count": 120601,
+        "total_bytes": 2412020,
+        "bytes_per_second": 134.0
       },
       {
         "id": "LIDAR_FRONT",
@@ -1082,10 +1104,10 @@
         "bytes_per_second": 1600.0
       }
     ],
-    "bytes_per_second": 31920.0,
-    "binary_bytes": 574560648,
-    "binary_mib": 547.943733215332,
-    "reserved_mib": 712.3268531799316,
+    "bytes_per_second": 31054.0,
+    "binary_bytes": 558972648,
+    "binary_mib": 533.0778579711914,
+    "reserved_mib": 693.0012153625488,
     "margin": 1.3,
     "duration_s": 18000
   },
@@ -1106,6 +1128,272 @@
     "all_24_channels": true
   },
   "passed": false,
+  "sensor_layout": [
+    {
+      "id": "IMU1",
+      "type": "IMU",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "rate_hz": 200,
+      "status": "simulated",
+      "components": 6,
+      "kind": "physical_model"
+    },
+    {
+      "id": "IMU2",
+      "type": "IMU",
+      "x": 0.1,
+      "y": 0.0,
+      "z": 0.0,
+      "rate_hz": 200,
+      "status": "simulated",
+      "components": 6,
+      "kind": "physical_model"
+    },
+    {
+      "id": "GNSS1",
+      "type": "GNSS",
+      "x": 0.15,
+      "y": 0.0,
+      "z": 0.3,
+      "rate_hz": 20,
+      "status": "simulated",
+      "components": 3,
+      "kind": "physical_model"
+    },
+    {
+      "id": "GNSS2",
+      "type": "GNSS",
+      "x": -0.15,
+      "y": 0.0,
+      "z": 0.3,
+      "rate_hz": 20,
+      "status": "simulated",
+      "components": 3,
+      "kind": "physical_model"
+    },
+    {
+      "id": "BARO1",
+      "type": "BARO",
+      "x": 0.05,
+      "y": 0.05,
+      "z": 0.1,
+      "rate_hz": 25,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "BARO2",
+      "type": "BARO",
+      "x": -0.05,
+      "y": -0.05,
+      "z": 0.1,
+      "rate_hz": 25,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "MAG1",
+      "type": "MAG",
+      "x": 0.0,
+      "y": 0.2,
+      "z": 0.0,
+      "rate_hz": 50,
+      "status": "simulated",
+      "components": 3,
+      "kind": "physical_model"
+    },
+    {
+      "id": "US_DOWN",
+      "type": "ULTRASOUND",
+      "x": 0.0,
+      "y": 0.0,
+      "z": -0.25,
+      "rate_hz": 6.7,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "LIDAR_FRONT",
+      "type": "LIDAR_FRONT",
+      "x": 0.3,
+      "y": 0.0,
+      "z": 0.0,
+      "rate_hz": 50,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "RPM",
+      "type": "RPM",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.15,
+      "rate_hz": 50,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "PWR",
+      "type": "POWER",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.05,
+      "rate_hz": 10,
+      "status": "simulated",
+      "components": 3,
+      "kind": "physical_model"
+    },
+    {
+      "id": "ADC_BATT",
+      "type": "ADC",
+      "x": 0.02,
+      "y": 0.0,
+      "z": 0.05,
+      "rate_hz": 10,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "TEMP_BATT",
+      "type": "TEMP",
+      "x": 0.02,
+      "y": 0.02,
+      "z": 0.05,
+      "rate_hz": 1,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "CURRENT_MOTOR",
+      "type": "CURRENT",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.1,
+      "rate_hz": 50,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "VOLTAGE_BUS",
+      "type": "VOLTAGE",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.08,
+      "rate_hz": 10,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "FUEL_FLOW",
+      "type": "FUEL",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.15,
+      "rate_hz": 10,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "SOC_EST",
+      "type": "SOC",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.05,
+      "rate_hz": 1,
+      "status": "simulated",
+      "components": 1,
+      "kind": "derived"
+    },
+    {
+      "id": "AIRSPEED",
+      "type": "AIRSPEED",
+      "x": 0.4,
+      "y": 0.0,
+      "z": 0.0,
+      "rate_hz": 20,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "RADAR_ALT",
+      "type": "RADAR_ALT",
+      "x": 0.0,
+      "y": 0.0,
+      "z": -0.3,
+      "rate_hz": 50,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "VIBRO",
+      "type": "VIBRO",
+      "x": 0.05,
+      "y": 0.0,
+      "z": 0.0,
+      "rate_hz": 100,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "TEMP_IMU",
+      "type": "TEMP",
+      "x": 0.02,
+      "y": 0.0,
+      "z": 0.0,
+      "rate_hz": 1,
+      "status": "simulated",
+      "components": 1,
+      "kind": "physical_model"
+    },
+    {
+      "id": "MAG2",
+      "type": "MAG",
+      "x": 0.0,
+      "y": -0.2,
+      "z": 0.0,
+      "rate_hz": 50,
+      "status": "simulated",
+      "components": 3,
+      "kind": "physical_model"
+    },
+    {
+      "id": "GNSS_VEL",
+      "type": "GNSS_VEL",
+      "x": 0.15,
+      "y": 0.0,
+      "z": 0.3,
+      "rate_hz": 20,
+      "status": "simulated",
+      "components": 3,
+      "kind": "derived"
+    },
+    {
+      "id": "BARO_ALT",
+      "type": "BARO_ALT",
+      "x": 0.05,
+      "y": 0.05,
+      "z": 0.1,
+      "rate_hz": 25,
+      "status": "simulated",
+      "components": 1,
+      "kind": "derived"
+    }
+  ],
   "sensors": [
     {
       "id": "IMU1",
@@ -1187,13 +1475,13 @@
       "invalid": 0
     },
     {
-      "id": "LIDAR_DOWN",
-      "rate_hz": 50,
-      "samples": 66759,
+      "id": "US_DOWN",
+      "rate_hz": 6.7,
+      "samples": 8946,
       "units": [
         "m"
       ],
-      "invalid": 0
+      "invalid": 8946
     },
     {
       "id": "LIDAR_FRONT",
@@ -1345,5 +1633,10 @@
       ],
       "invalid": 0
     }
-  ]
+  ],
+  "journal": {
+    "step_s": 0.1,
+    "rows": 13352,
+    "columns": 142
+  }
 }
