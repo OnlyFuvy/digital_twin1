@@ -1,5 +1,6 @@
 test_every_curve_uses_selected_journal_row (test_desktop.WorkbenchTests.test_every_curve_uses_selected_journal_row) ... ok
 test_one_row_per_tick_and_minute_jumps (test_desktop.WorkbenchTests.test_one_row_per_tick_and_minute_jumps) ... ok
+test_generator_load_on_engine_including_takeoff_and_landing (test_energy.FuelTests.test_generator_load_on_engine_including_takeoff_and_landing) ... ok
 test_minimum_detects_insufficient_tank (test_energy.FuelTests.test_minimum_detects_insufficient_tank) ... ok
 test_minimum_is_a_boundary_and_does_not_change_inputs (test_energy.FuelTests.test_minimum_is_a_boundary_and_does_not_change_inputs) ... ok
 test_minimum_matches_independent_constant_power_solution (test_energy.FuelTests.test_minimum_matches_independent_constant_power_solution) ... ok
@@ -46,6 +47,6 @@ test_trajectory_geometry_uses_absolute_altitude (test_project.MissionTests.test_
 test_vertical_half_current_height (test_project.MissionTests.test_vertical_half_current_height) ... ok
 
 ----------------------------------------------------------------------
-Ran 46 tests in 13.771s
+Ran 47 tests in 16.682s
 
 OK

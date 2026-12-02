@@ -63,6 +63,8 @@ def validate(c):
         if e[key] <= 0: raise ValueError(f'energy.{key} должен быть положительным')
     if not 0 < e['transmission_efficiency'] <= 1:
         raise ValueError('КПД трансмиссии должен находиться в интервале (0; 1]')
+    if not 0 < e['generator_efficiency'] <= 1:
+        raise ValueError('КПД генератора должен быть больше нуля и не выше единицы')
     density=e.get('fuel_density_kg_l',.75)
     if not isinstance(density,(int,float)) or density<=0:
         raise ValueError('Плотность топлива должна быть положительным числом')

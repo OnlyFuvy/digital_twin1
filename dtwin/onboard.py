@@ -2,6 +2,11 @@
 import numpy as np
 
 
+def generator_shaft_kw(energy):
+    """Мощность на валу ДВС для заданной электрической отдачи генератора."""
+    return energy['generator_w'] / (1000 * energy['generator_efficiency'])
+
+
 def govern_drive(time, required_kw, cfg):
     """Регулятор виртуального привода и передача мощности через один редуктор."""
     drive = cfg['drive']
@@ -24,12 +29,13 @@ def govern_drive(time, required_kw, cfg):
             response = -np.expm1(-(time[i + 1] - time[i]) / drive['time_constant_s'])
             opening[i + 1] = opening[i] + response * (command[i] - opening[i])
             engine[i + 1] = engine[i] + response * (equilibrium - engine[i])
-    output_kw = limit * opening * cfg['energy']['transmission_efficiency']
+    gearbox_input_kw = np.maximum(0., limit * opening - generator_shaft_kw(cfg['energy']))
+    output_kw = gearbox_input_kw * cfg['energy']['transmission_efficiency']
     rotor = engine / ratio
     return dict(engine_rpm=engine, rotor_rpm=rotor, rotor_target_rpm=np.full_like(time, target / ratio),
                 rpm_error=target / ratio - rotor, throttle_pct=100*command,
                 actual_throttle_pct=100*opening, required_throttle_pct=100*demand, rotor_power_kw=output_kw,
-                gear_loss_kw=limit*opening-output_kw, rotor_torque_nm=output_kw*1000/(rotor*2*np.pi/60),
+                gear_loss_kw=gearbox_input_kw-output_kw, rotor_torque_nm=output_kw*1000/(rotor*2*np.pi/60),
                 power_margin_kw=limit-required_kw, saturated=(demand > 1).astype(float))
 
 

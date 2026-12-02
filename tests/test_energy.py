@@ -50,7 +50,7 @@ class FuelTests(unittest.TestCase):
         c['energy']['transmission_efficiency']=1.
         r=dict(t=np.array([0.,3600.]),z=np.array([100.,100.]),
                velocity=np.zeros((2,3)),euler=np.zeros((2,3)))
-        required=10.*(3600.+120.)/3600.*.32
+        required=(10. + .300/.8)*(3600.+120.)/3600.*.32
         expected=required/(1.-.03)
         result=minimum_fuel_for_route(r,c)
         self.assertTrue(result['feasible'])
@@ -70,7 +70,7 @@ class FuelTests(unittest.TestCase):
     def test_tank_and_density_validation(self):
         for key,value in (('fuel_density_kg_l',0),('fuel_density_kg_l',float('nan')),
                           ('tank_capacity_l',-1),('tank_capacity_l','неизвестно'),
-                          ('tank_capacity_l',10),('transmission_efficiency',1.1)):
+                          ('tank_capacity_l',10),('generator_efficiency',0),('generator_efficiency',1.01),('transmission_efficiency',1.1)):
             with self.subTest(key=key,value=value):
                 c=copy.deepcopy(self.cfg);c['energy'][key]=value
                 with self.assertRaises(ValueError):validate(c)
@@ -78,6 +78,32 @@ class FuelTests(unittest.TestCase):
         validate(c)
         e=integrate_energy(dict(self.route),c)
         self.assertTrue(e['tank_capacity_passed'])
+
+    def test_generator_load_on_engine_including_takeoff_and_landing(self):
+        # Постоянная профильная мощность изолирует привод генератора от изменения массы.
+        c = copy.deepcopy(self.cfg)
+        c['environment']['wind_ms'] = [0., 0., 0.]
+        c['vehicle']['rotor_radius_m'] = 1e15
+        c['energy']['transmission_efficiency'] = .9
+        c['energy']['profile_power_kw'] = 9.
+        c['energy']['bsfc_kg_kwh'] = .32
+        t = np.array([0., 1800., 3600.])
+        for watts, efficiency in [(0., .8), (300., 1.), (300., .8)]:
+            with self.subTest(watts=watts, efficiency=efficiency):
+                c['energy'].update(generator_w=watts, generator_efficiency=efficiency)
+                r = dict(t=t, z=np.zeros(3), velocity=np.zeros((3,3)), euler=np.zeros((3,3)))
+                result = integrate_energy(r, c)
+                shaft = watts / 1000 / efficiency
+                expected_kw = 10. + shaft
+                hours = (3600. + 120.) / 3600.
+                np.testing.assert_allclose(r['power_kw'], expected_kw)
+                np.testing.assert_allclose(r['fuel_flow_kgs'], expected_kw * .32 / 3600)
+                np.testing.assert_allclose(r['battery_power_w'], r['bus_load_w'] - watts)
+                np.testing.assert_allclose(r['rotor_power_kw'], 9.)
+                np.testing.assert_allclose(r['gear_loss_kw'], 1.)
+                self.assertAlmostEqual(result['generator_fuel_kg'], shaft * hours * .32)
+                self.assertAlmostEqual(result['phase_allowance_fuel_kg'], expected_kw * 120 / 3600 * .32)
+                self.assertAlmostEqual(result['fuel_required_kg'], expected_kw * hours * .32)
 
     def test_unknown_tank_is_not_reported_as_verified(self):
         e=integrate_energy(dict(self.route),self.cfg)

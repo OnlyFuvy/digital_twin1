@@ -20,7 +20,7 @@ def experiment_row(name,rep):
     e=rep['energy'];nav=rep['navigation']
     return dict(scenario=name,duration_s=e['total_duration_s'],
                 initial_fuel_kg=e['initial_fuel_kg'],fuel_required_kg=e['fuel_required_kg'],
-                fuel_consumed_kg=e['fuel_consumed_kg'],fuel_shortfall_kg=e['fuel_shortfall_kg'],
+                generator_fuel_kg=e['generator_fuel_kg'],fuel_consumed_kg=e['fuel_consumed_kg'],fuel_shortfall_kg=e['fuel_shortfall_kg'],
                 fuel_final_kg=e['final_fuel_kg'],reserve_kg=e['reserve_kg'],
                 reserve_passed=e['reserve_passed'],peak_power_kw=e['peak_power_kw'],
                 power_passed=e['power_passed'],passed=rep['passed'],

@@ -84,6 +84,7 @@
     "initial_soc": 0.9,
     "hotel_power_w": 270.0,
     "generator_w": 300.0,
+    "generator_efficiency": 0.8,
     "computer_w": 28.0
   },
   "sensors": {

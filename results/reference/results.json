@@ -85,6 +85,7 @@
       "initial_soc": 0.9,
       "hotel_power_w": 270.0,
       "generator_w": 300.0,
+      "generator_efficiency": 0.8,
       "computer_w": 28.0
     },
     "sensors": {
@@ -301,33 +302,36 @@
   "energy": {
     "initial_fuel_kg": 10.0,
     "initial_fuel_l": 13.333333333333334,
-    "final_fuel_kg": 5.428092065869061,
-    "final_fuel_l": 7.237456087825414,
-    "final_fuel_percent": 54.280920658690604,
+    "final_fuel_kg": 5.379810019551476,
+    "final_fuel_l": 7.173080026068635,
+    "final_fuel_percent": 53.798100195514756,
     "reserve_kg": 0.3,
     "reserve_passed": true,
-    "fuel_consumed_kg": 4.571907934130939,
-    "fuel_required_kg": 4.571907934130939,
+    "fuel_consumed_kg": 4.620189980448524,
+    "fuel_required_kg": 4.620189980448524,
     "fuel_shortfall_kg": 0.0,
     "reserve_shortfall_kg": 0.0,
     "fuel_density_kg_l": 0.75,
     "tank_capacity_l": null,
     "tank_capacity_checked": false,
     "tank_capacity_passed": null,
-    "shaft_energy_kwh": 14.28721229415926,
-    "peak_power_kw": 46.46240953888289,
-    "hover_power_kw": 42.26776308146303,
+    "shaft_energy_kwh": 14.438093688901624,
+    "peak_power_kw": 46.83605241175033,
+    "hover_power_kw": 42.64276308146303,
     "max_power_kw": 85.0,
     "power_passed": true,
     "phase_allowance_s": 120.0,
-    "phase_allowance_fuel_kg": 0.45085613953560566,
+    "phase_allowance_fuel_kg": 0.45485613953560566,
+    "generator_shaft_kw": 0.375,
+    "generator_shaft_energy_kwh": 0.15158004319025764,
+    "generator_fuel_kg": 0.04850561382088245,
     "battery_used_wh": 31.89531037399479,
     "battery_final_wh": 976.1046896260052,
     "battery_shortfall_wh": 0.0,
     "final_soc": 0.8715220443089332,
     "computer_energy_wh": 11.317976558205903,
     "initial_mass_kg": 378.0,
-    "final_mass_kg": 373.42809206586907,
+    "final_mass_kg": 373.3798100195515,
     "total_duration_s": 1455.1684146264733,
     "model": "Учебная квазистационарная оценка; параметры не откалиброваны по полётам"
   },
@@ -1648,6 +1652,6 @@
   "journal": {
     "step_s": 0.1,
     "rows": 13352,
-    "columns": 144
+    "columns": 145
   }
 }

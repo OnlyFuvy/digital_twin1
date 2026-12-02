@@ -22,7 +22,7 @@ def main():
         e=integrate_energy(dict(route),cfg)
         row=dict(scenario=name,initial_fuel_kg=initial,
                  initial_fuel_l=e['initial_fuel_l'],fuel_required_kg=e['fuel_required_kg'],
-                 final_fuel_kg=e['final_fuel_kg'],fuel_shortfall_kg=e['fuel_shortfall_kg'],
+                 generator_fuel_kg=e['generator_fuel_kg'],final_fuel_kg=e['final_fuel_kg'],fuel_shortfall_kg=e['fuel_shortfall_kg'],
                  reserve_kg=e['reserve_kg'],reserve_passed=e['reserve_passed'],
                  peak_power_kw=e['peak_power_kw'],power_passed=e['power_passed'],
                  initial_mass_kg=e['initial_mass_kg'])

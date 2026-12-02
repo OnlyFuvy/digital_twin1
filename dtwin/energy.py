@@ -1,5 +1,5 @@
 """Расчёт потребной мощности, топлива ДВС и заряда бортовой батареи."""
-from .onboard import electrical_bus, govern_drive
+from .onboard import electrical_bus, generator_shaft_kw, govern_drive
 import copy
 import numpy as np
 
@@ -15,7 +15,9 @@ def integrate_energy(r,c):
     rho=101325*(1-2.25577e-5*r['z'])**5.25588/(287.05*temp)
     n=len(t); fuel=np.empty(n); power=np.empty(n); flow=np.empty(n); mass=np.empty(n)
     dry=v['empty_mass_kg']+v['payload_kg']+v['battery_mass_kg']
-    def shaft(m,i):
+    generator_kw = generator_shaft_kw(e)
+
+    def propulsion_kw(m,i):
         thrust=m*9.80665/np.maximum(np.cos(r['euler'][i,0]),.6)
         vh=np.sqrt(thrust/(2*rho[i]*np.pi*v['rotor_radius_m']**2))
         u=airspeed[i]
@@ -30,6 +32,7 @@ def integrate_energy(r,c):
     # Это энергетическая надбавка, отдельная от неприкосновенного остатка 3%.
     hover_mass=dry+v['fuel_kg']; thrust=hover_mass*9.80665
     hover_kw=(1.15*thrust**1.5/np.sqrt(2*rho[0]*np.pi*v['rotor_radius_m']**2)/1000+e['profile_power_kw'])/e['transmission_efficiency']
+    hover_kw += generator_kw
     ground_phase_s=120.
     phase_fuel=hover_kw*ground_phase_s/3600*e['bsfc_kg_kwh']
     required=phase_fuel/2
@@ -38,7 +41,8 @@ def integrate_energy(r,c):
         # При нехватке топлива продолжается только прогноз заданного плана.
         # Содержимое бака неотрицательно; дефицит учитывается отдельно.
         fuel[i]=max(0.,v['fuel_kg']-required)
-        mass[i]=dry+fuel[i];power[i]=shaft(mass[i],i)
+        mass[i] = dry + fuel[i]
+        power[i] = propulsion_kw(mass[i], i) + generator_kw
         flow[i]=power[i]*e['bsfc_kg_kwh']/3600
     required+=phase_fuel/2
     final_fuel=max(0.,v['fuel_kg']-required)
@@ -46,7 +50,10 @@ def integrate_energy(r,c):
     shaft_kwh=float(np.dot(power[:-1],np.diff(t))/3600+hover_kw*ground_phase_s/3600)
     reserve_kg=v['fuel_kg']*e['reserve_fraction']
     bus, battery = electrical_bus(t, r['euler'][:,0], temp-273.15, e, ground_phase_s)
+    duration_s = float(t[-1] - t[0] + ground_phase_s)
+    generator_kwh = generator_kw * duration_s / 3600
     r.update(bus)
+    r['generator_shaft_kw'] = np.full(n, generator_kw)
     r.update(govern_drive(t, power, c))
     density=e.get('fuel_density_kg_l',.75);capacity=e.get('tank_capacity_l')
     initial_l=v['fuel_kg']/density
@@ -64,9 +71,11 @@ def integrate_energy(r,c):
         shaft_energy_kwh=shaft_kwh,peak_power_kw=peak_kw,hover_power_kw=float(hover_kw),
         max_power_kw=v['max_power_kw'],power_passed=bool(peak_kw<=v['max_power_kw']),
         phase_allowance_s=ground_phase_s,phase_allowance_fuel_kg=float(phase_fuel),
+        generator_shaft_kw=generator_kw, generator_shaft_energy_kwh=generator_kwh,
+        generator_fuel_kg=generator_kwh*e['bsfc_kg_kwh'],
         **battery,
         initial_mass_kg=dry+v['fuel_kg'],final_mass_kg=dry+final_fuel,
-        total_duration_s=float(t[-1]-t[0]+ground_phase_s),
+        total_duration_s=duration_s,
         model='Учебная квазистационарная оценка; параметры не откалиброваны по полётам')
 
 

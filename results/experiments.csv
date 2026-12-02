@@ -1,2 +1,2 @@
-scenario,duration_s,initial_fuel_kg,fuel_required_kg,fuel_consumed_kg,fuel_shortfall_kg,fuel_final_kg,reserve_kg,reserve_passed,peak_power_kw,power_passed,passed,failed_checks,navigation_rmse_m,outage_peak_m
-nominal,1455.1684146264733,10.0,4.571907934130939,4.571907934130939,0.0,5.428092065869061,0.3,True,46.46240953888289,True,True,,0.5660268300134478,0.0
+scenario,duration_s,initial_fuel_kg,fuel_required_kg,generator_fuel_kg,fuel_consumed_kg,fuel_shortfall_kg,fuel_final_kg,reserve_kg,reserve_passed,peak_power_kw,power_passed,passed,failed_checks,navigation_rmse_m,outage_peak_m
+nominal,1455.1684146264733,10.0,4.620189980448524,0.04850561382088245,4.620189980448524,0.0,5.379810019551476,0.3,True,46.83605241175033,True,True,,0.5660268300134478,0.0
