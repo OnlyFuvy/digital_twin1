@@ -88,6 +88,7 @@ class FuelTests(unittest.TestCase):
         c['energy']['profile_power_kw'] = 9.
         c['energy']['bsfc_kg_kwh'] = .32
         t = np.array([0., 1800., 3600.])
+        c['energy']['battery_wh'] = 10000.  # Keep SOC below saturation for this balance test.
         for watts, efficiency in [(0., .8), (300., 1.), (300., .8)]:
             with self.subTest(watts=watts, efficiency=efficiency):
                 c['energy'].update(generator_w=watts, generator_efficiency=efficiency)

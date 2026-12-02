@@ -20,9 +20,9 @@ STATE = {
               ('gear_loss_kw','Потери редуктора','кВт'), ('rotor_power_kw','Мощность винта','кВт'),
               ('rotor_torque_nm','Момент винта','Н·м')],
     'Питание и среда': [('fuel_kg','Топливо','кг'), ('fuel_flow_kgs','Расход топлива','кг/с'),
-              ('bus_load_w','Потребители','Вт'), ('computer_w','Бортовой компьютер','Вт'), ('servo_w','Сервоприводы','Вт'),
+              ('bus_load_w','Потребители','Вт'), ('sensor_w','Измерительные приборы','Вт'), ('bus_current','Ток нагрузки','А'), ('computer_w','Бортовой компьютер','Вт'), ('servo_w','Сервоприводы','Вт'),
               ('generator_w','Выход генератора','Вт'), ('generator_shaft_kw','Привод генератора','кВт'), ('battery_power_w','Мощность батареи','Вт'), ('voltage','Шина','В'),
-              ('current','Ток батареи','А'), ('battery_used_wh','Израсходовано с вылета','Вт·ч'),
+              ('current','Ток батареи','А'), ('battery_used_wh','Баланс АКБ с вылета (+расход, −заряд)','Вт·ч'),
               ('battery_left_wh','Энергия батареи','Вт·ч'), ('soc_pct','Заряд','%'), ('temp_batt','Батарея','°C'),
               ('ambient_c','Температура воздуха','°C'), ('rho','Плотность воздуха','кг/м³')],
 }
@@ -80,7 +80,7 @@ def make_journal(route, streams, nav, config):
             external += env['interference_ut']*np.sin(2*np.pi*env['interference_hz']*time)
         append('field_'+axis,'Внешнее поле '+axis,'мкТл','Магнитное поле',external)
     append('bus_field','Наводка по Z у MAG1','мкТл','Магнитное поле',
-           series[index['current']]*env['wire_coupling_ut_per_a'])
+           series[index['bus_current']]*env['wire_coupling_ut_per_a'])
     if nav:
         for key,label in [('error','Ошибка БИНС с коррекцией'),('pure_error','Ошибка чистой БИНС')]:
             append(key,label,'м','Навигация',np.interp(time,nav['t'],nav[key]))

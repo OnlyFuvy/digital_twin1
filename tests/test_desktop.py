@@ -55,7 +55,7 @@ class WorkbenchTests(unittest.TestCase):
         app.book.select(2)
         self.root.update()
         app.seek(3000)
-        for group in ['Обзор', *app.groups]:
+        for group in app.chart_fields:
             with self.subTest(group=group):
                 app.chart_group.set(group)
                 app.draw_charts()
@@ -63,5 +63,5 @@ class WorkbenchTests(unittest.TestCase):
                 for column, point in app.points:
                     np.testing.assert_allclose(point.get_xdata(), [300.0])
                     np.testing.assert_allclose(point.get_ydata(), [app.data[3000,column]],equal_nan=True)
-                if group=='US_DOWN':
-                    self.assertIn('нет данных',app.chart_readout.cget('text'))
+                if group=='Дальномеры':
+                    self.assertIn('нет эха',app.chart_readout.cget('text'))

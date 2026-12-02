@@ -83,10 +83,32 @@
       "transmission_efficiency": 0.88,
       "battery_wh": 1120.0,
       "initial_soc": 0.9,
-      "hotel_power_w": 270.0,
       "generator_w": 300.0,
       "generator_efficiency": 0.8,
-      "computer_w": 28.0
+      "computer_w": 28.0,
+      "sensor_power_w": {
+        "IMU1": 0.1386,
+        "IMU2": 0.1386,
+        "GNSS1": 0.45,
+        "GNSS2": 0.45,
+        "BARO1": 0.0002805,
+        "BARO2": 0.0002805,
+        "MAG1": 0.0015675,
+        "MAG2": 0.0015675,
+        "US_DOWN": 0.00825,
+        "LIDAR_FRONT": 0.48,
+        "RADAR_ALT": 13.0,
+        "RPM": 0.0135,
+        "PWR": 0.001089,
+        "ADC_BATT": 0.0002475,
+        "VOLTAGE_BUS": 0.0002475,
+        "CURRENT_MOTOR": 0.001089,
+        "FUEL_FLOW": 0.168,
+        "AIRSPEED": 0.015,
+        "VIBRO": 0.00035,
+        "TEMP_BATT": 1.155e-05,
+        "TEMP_IMU": 1.155e-05
+      }
     },
     "sensors": {
       "imu_hz": 200,
@@ -325,11 +347,17 @@
     "generator_shaft_kw": 0.375,
     "generator_shaft_energy_kwh": 0.15158004319025764,
     "generator_fuel_kg": 0.04850561382088245,
-    "battery_used_wh": 31.89531037399479,
-    "battery_final_wh": 976.1046896260052,
+    "battery_used_wh": 0.0,
+    "battery_charged_wh": 71.23219541445292,
+    "battery_final_wh": 1079.232195414453,
     "battery_shortfall_wh": 0.0,
-    "final_soc": 0.8715220443089332,
-    "computer_energy_wh": 11.317976558205903,
+    "regulator_diverted_wh": 0.0,
+    "final_soc": 0.9636001744771902,
+    "generator_electric_wh": 121.26403455220613,
+    "bus_energy_wh": 50.031839137755256,
+    "sensor_power_w": 14.8686921,
+    "sensor_energy_wh": 6.010125308535048,
+    "computer_energy_wh": 11.317976558205904,
     "initial_mass_kg": 378.0,
     "final_mass_kg": 373.3798100195515,
     "total_duration_s": 1455.1684146264733,
@@ -1649,9 +1677,29 @@
       "invalid": 0
     }
   ],
+  "range_checks": {
+    "LIDAR_FRONT": {
+      "samples": 66759,
+      "valid": 0,
+      "min_m": null,
+      "max_m": null
+    },
+    "US_DOWN": {
+      "samples": 8946,
+      "valid": 0,
+      "min_m": null,
+      "max_m": null
+    },
+    "RADAR_ALT": {
+      "samples": 66759,
+      "valid": 66759,
+      "min_m": 58.52360750582658,
+      "max_m": 99.41737312829898
+    }
+  },
   "journal": {
     "step_s": 0.1,
     "rows": 13352,
-    "columns": 145
+    "columns": 147
   }
 }

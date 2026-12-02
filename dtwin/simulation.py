@@ -43,6 +43,13 @@ def simulate(c,output=None,with_navigation=True,record=False):
         navigation=nav['metrics'] if nav else None,checks=checks,passed=all(checks.values()),
         sensor_layout=specs,
         sensors=[dict(id=k,rate_hz=s['rate_hz'],samples=len(s['t']),units=s['units'],invalid=int(np.count_nonzero(s['quality']))) for k,s in streams.items()])
+    report['range_checks'] = {}
+    for sid in ('LIDAR_FRONT', 'US_DOWN', 'RADAR_ALT'):
+        stream = streams[sid]
+        valid = stream['values'][stream['quality'] == 0, 0]
+        report['range_checks'][sid] = dict(samples=len(stream['t']), valid=len(valid),
+            min_m=float(valid.min()) if valid.size else None,
+            max_m=float(valid.max()) if valid.size else None)
     if output:
         output=Path(output);output.mkdir(parents=True,exist_ok=True)
         columns, samples = make_journal(r, streams, nav, c)

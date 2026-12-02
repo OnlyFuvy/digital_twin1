@@ -11,10 +11,13 @@ def load_config(path=None):
     data = json.loads(Path(path or ROOT / 'config/mission.json').read_text(encoding='utf-8'))
     # Совместимость с конфигурациями до появления отдельного компьютера и привода.
     defaults = json.loads((ROOT / 'config/mission.json').read_text(encoding='utf-8'))
-    if 'computer_w' not in data['energy']:
+    legacy_load = 'hotel_power_w' in data['energy'] and 'sensor_power_w' not in data['energy']
+    if legacy_load and 'computer_w' not in data['energy']:
         data['energy']['hotel_power_w'] = max(0., data['energy']['hotel_power_w']-80.)
     for group in ('drive', 'energy', 'environment', 'sensors'):
         data[group] = {**defaults[group], **data.get(group, {})}
+    if legacy_load:
+        data['energy'].pop('sensor_power_w')
     validate(data)
     return data
 
@@ -82,7 +85,13 @@ def validate(c):
     if len(c['environment']['wind_ms'])!=3:raise ValueError('Вектор ветра должен содержать три компоненты')
     if any(c['drive'][k] <= 0 for k in ('gear_ratio','rotor_target_rpm','speed_response','time_constant_s')) or c['drive']['governor_gain'] < 0:
         raise ValueError('Некорректные параметры привода или регулятора')
-    if any(e[k] < 0 for k in ('computer_w','hotel_power_w','generator_w')):
+    if 'sensor_power_w' in e:
+        expected = {s['id'] for s in load_sensors() if s['kind'] == 'physical_model'}
+        if set(e['sensor_power_w']) != expected or any(type(w) not in (int, float) or w < 0 for w in e['sensor_power_w'].values()):
+            raise ValueError('Укажите мощность каждого физического канала в ваттах')
+        if 'hotel_power_w' in e:
+            raise ValueError('Задайте либо отдельные датчики, либо архивную совокупную нагрузку')
+    if min(e['computer_w'], e['generator_w'], e.get('hotel_power_w', 0)) < 0:
         raise ValueError('Мощность оборудования должна быть неотрицательной')
     env=c['environment']
     if len(env['magnetic_enu_ut']) != 3 or any(env[k]<0 for k in ('interference_ut','interference_hz','wire_coupling_ut_per_a')):

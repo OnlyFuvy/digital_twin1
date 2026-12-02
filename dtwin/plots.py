@@ -27,7 +27,7 @@ def route_map(ax,r):
 DASHBOARD_SIGNALS = (
     ('IMU1', 'Удельная сила X корпуса', 'м/с²'),
     ('FUEL_FLOW', 'Часовой расход', 'кг/ч'),
-    ('US_DOWN', 'УЗ-дальность до поверхности', 'м'),
+    ('RADAR_ALT', 'Высота над грунтом', 'м'),
     ('TEMP_BATT', 'Температура батареи', '°C'),
 )
 
@@ -86,6 +86,14 @@ def save_figures(r,streams,nav,report,out):
     axes[2].set(xlabel='Минуты от входа на маршрут',ylabel='Расход по плану, кг/ч')
     axes[1].set_xlabel('')
     fig.tight_layout();save(fig,'energy')
+    fig,axes=plt.subplots(2,1,figsize=(10,5.4),sharex=True)
+    axes[0].plot(minutes,r['bus_load_w'],color=TEAL,label='Потребление бортовой шины')
+    axes[0].plot(minutes,-r['battery_power_w'],color=ORANGE,label='Заряд батареи')
+    axes[0].set_ylabel('Мощность, Вт')
+    axes[0].legend(ncol=2,fontsize=9)
+    axes[1].plot(minutes,100*r['soc'],color=NAVY)
+    axes[1].set(xlabel='Время на маршруте, мин',ylabel='Заряд АКБ, %')
+    fig.tight_layout();save(fig,'electrical_balance')
     if nav:
         fig,axes=plt.subplots(2,1,figsize=(11,6),sharex=True)
         axes[0].plot(nav['t'][::20]/60,nav['error'][::20],color=TEAL,lw=1.5,label='БИНС с коррекцией GNSS')

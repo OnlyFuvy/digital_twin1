@@ -16,6 +16,10 @@ test_play_pause_reset_and_end_of_playback (test_gui.GuiTests.test_play_pause_res
 test_replay_loads_all_signals_and_handles_absent_samples (test_gui.GuiTests.test_replay_loads_all_signals_and_handles_absent_samples) ... ok
 test_summary_distinguishes_route_fuel_from_after_landing (test_gui.GuiTests.test_summary_distinguishes_route_fuel_from_after_landing) ... ok
 test_timeline_moves_map_and_every_chart (test_gui.GuiTests.test_timeline_moves_map_and_every_chart) ... ok
+test_budget_and_full_battery_balance (test_measurement_budget.MeasurementTests.test_budget_and_full_battery_balance) ... ok
+test_charts_exclude_metadata_constants_and_missing_echo (test_measurement_budget.MeasurementTests.test_charts_exclude_metadata_constants_and_missing_echo) ... ok
+test_optical_range_includes_last_cell_and_missing_echo (test_measurement_budget.MeasurementTests.test_optical_range_includes_last_cell_and_missing_echo) ... ok
+test_ultrasound_near_far_and_no_echo (test_measurement_budget.MeasurementTests.test_ultrasound_near_far_and_no_echo) ... ok
 test_constant_velocity_without_gnss (test_navigation.NavigationTests.test_constant_velocity_without_gnss) ... ok
 test_noise_is_reproducible (test_navigation.NavigationTests.test_noise_is_reproducible) ... ok
 test_sensor_rates_scale_with_speed (test_navigation.NavigationTests.test_sensor_rates_scale_with_speed) ... ok
@@ -47,6 +51,6 @@ test_trajectory_geometry_uses_absolute_altitude (test_project.MissionTests.test_
 test_vertical_half_current_height (test_project.MissionTests.test_vertical_half_current_height) ... ok
 
 ----------------------------------------------------------------------
-Ran 47 tests in 16.682s
+Ran 51 tests in 17.452s
 
 OK

@@ -17,6 +17,45 @@ STEP_MS = 100
 PLAY_LABEL = 'Запустить визуализацию · 0,1 с'
 
 
+def chart_groups(columns, data):
+    """Отобрать изменяющиеся измерения; полная запись доступна в таблице."""
+    lookup = {field['key']: i for i, field in enumerate(columns)}
+    ranges = ('LIDAR_FRONT_value', 'US_DOWN_value', 'RADAR_ALT_value')
+    curated = {
+        'Обзор': ('agl', 'speed', 'power_kw', 'fuel_kg'),
+        'Полёт': ('z', 'terrain', 'agl', 'airspeed', 'climb', 'roll', 'pitch'),
+        'Дальномеры': ranges,
+        'Привод и управление': ('throttle_pct', 'actual_throttle_pct', 'rotor_rpm', 'rpm_error', 'rotor_torque_nm'),
+        'Питание и среда': ('fuel_kg', 'bus_load_w', 'battery_power_w', 'soc_pct', 'temp_batt'),
+        'Навигация': ('error', 'pure_error'),
+    }
+    for group in ('IMU1', 'MAG1', 'GNSS1', 'FUEL_FLOW', 'TEMP_IMU'):
+        curated[group] = [field['key'] for field in columns if field['group'] == group
+                          and not field['key'].endswith(('_q', '_t'))]
+    charts = {}
+    for group, keys in curated.items():
+        selected = []
+        for key in keys:
+            if key not in lookup:
+                continue
+            idx = lookup[key]
+            values = data[:, idx]
+            finite = values[np.isfinite(values)]
+            if finite.size and (finite.size != len(values) or
+                                not np.allclose(finite, finite[0], rtol=1e-10, atol=1e-12)):
+                selected.append(idx)
+        if selected:
+            charts[group] = selected
+    return charts
+
+
+def range_text(key, value):
+    if np.isfinite(value):
+        return f'{value:.2f} м'
+    return ('нет отражения в пределах 200 м' if key == 'LIDAR_FRONT'
+            else 'нет эха в диапазоне 0,3–5 м')
+
+
 class Workbench:
     def __init__(self, root, directory):
         self.root=root
@@ -82,7 +121,8 @@ class Workbench:
         self.sensor_value.pack(side='left',padx=12)
         sensor_scene(self.sensors_fig,self.specs)
         self.embed(self.sensors_fig,self.tabs[1])
-        self.chart_group=self.selector(self.tabs[2],['Обзор']+self.groups,self.draw_charts)
+        self.chart_fields=chart_groups(self.cols, self.data)
+        self.chart_group=self.selector(self.tabs[2],list(self.chart_fields),self.draw_charts)
         self.chart_readout=ttk.Label(self.tabs[2],anchor='w',wraplength=1000)
         self.chart_readout.pack(fill='x',pady=3)
         self.chart_fig=Figure(figsize=(10,6),layout='constrained')
@@ -126,17 +166,18 @@ class Workbench:
     def draw_charts(self):
         self.chart_background=None
         self.chart_fig.clear()
-        fields=[(i,c) for i,c in enumerate(self.cols) if c['group']==self.chart_group.get()]
-        # Графики одной размерности используют общую ось, единицы разных величин разделены.
-        groups={}
-        for i,c in fields:groups.setdefault(c['unit'],[]).append((i,c))
-        if self.chart_group.get() == 'Обзор':
-            fields=['agl','speed','fuel_kg','IMU1_ax','FUEL_FLOW_value','US_DOWN_value','TEMP_BATT_value','rotor_rpm']
-            groups={self.cols[self.keys[key]]['name']:[(self.keys[key],self.cols[self.keys[key]])] for key in fields}
+        group = self.chart_group.get()
+        groups = {}
+        for i in self.chart_fields.get(group, []):
+            c = self.cols[i]
+            panel = c['key'] if group in ('Обзор', 'Навигация') else c['unit']
+            groups.setdefault(panel, []).append((i, c))
         self.plots=[]
         self.points=[]
+        ncols = 1 if len(groups) <= 2 else 2
+        nrows = (len(groups) + ncols - 1) // ncols
         for j,(unit,items) in enumerate(groups.items()):
-            ax=self.chart_fig.add_subplot((len(groups)+1)//2,2,j+1)
+            ax=self.chart_fig.add_subplot(nrows,ncols,j+1)
             for i,c in items:
                 name=c['name'].split(' · ')[-1]
                 line,=ax.plot(self.time,self.data[:,i],lw=.85,label=name)
@@ -170,6 +211,11 @@ class Workbench:
             column=self.cols[i]
             value_text=f'{value:.5g} {column["unit"]}' if np.isfinite(value) else 'нет данных'
             readings.append(f'{column["name"]}: {value_text}')
+        if self.chart_group.get() == 'Дальномеры':
+            for sid in ('LIDAR_FRONT', 'US_DOWN'):
+                idx = self.keys.get(sid + '_value')
+                if idx is not None and not np.isfinite(self.data[self.i, idx]):
+                    readings.append(sid + ' — ' + range_text(sid, np.nan))
         self.chart_readout.configure(text='    '.join(readings))
         if self.chart_background is None or self.chart_fig.stale:
             self.chart_canvas.draw_idle()
@@ -250,6 +296,9 @@ class Workbench:
             items=[]
             for j,c in enumerate(self.cols):
                 if c['group']==sid:
+                    if sid in ('LIDAR_FRONT','US_DOWN') and c['key']==sid+'_value':
+                        items.append(range_text(sid, r[j]))
+                        continue
                     value=f'{r[j]:.5g}' if np.isfinite(r[j]) else '—'
                     items.append(f"{c['name'].split(' · ')[-1]} {value} {c['unit']}")
             self.sensor_value.configure(text='   '.join(items),wraplength=760)

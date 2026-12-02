@@ -35,8 +35,9 @@ class OnboardTests(unittest.TestCase):
 
     def test_electrical_balance_and_empty_battery(self):
         e=self.c['energy'];t=np.arange(61,dtype=float)
+        e['generator_w'] = 100.
         r,b=electrical_bus(t,np.zeros_like(t),20.,e,120.)
-        expected=78.*180./3600
+        expected=(sum(e['sensor_power_w'].values())+28.+80.-100.)*180./3600
         self.assertAlmostEqual(b['battery_used_wh'],expected)
         self.assertAlmostEqual(b['computer_energy_wh'],28.*180./3600)
         np.testing.assert_allclose(r['voltage']*r['current'],r['battery_power_w'])

@@ -43,27 +43,45 @@ def electrical_bus(time, bank, ambient, energy, phase_s):
     """Интегрировать питание приборов, сервоприводов и вычислителя по интервалам."""
     computer = np.full_like(time, energy['computer_w'])
     servo = 80. + 20. * np.abs(bank)
-    hotel = energy['hotel_power_w'] + servo + computer
-    net = hotel - energy['generator_w']
-    phase_net = energy['hotel_power_w'] + 80. + energy['computer_w'] - energy['generator_w']
-    # Расчётный баланс без ограничителя сохраняет дефицит при исчерпании батареи.
-    # Избыток мощности на полностью заряженной батарее отводится регулятором.
+    sensors = sum(energy.get('sensor_power_w', {}).values())
+    instruments = sensors + energy.get('hotel_power_w', 0.)
+    load = instruments + servo + computer
+    output = energy['generator_w']
     capacity = energy['battery_wh']
     initial = energy['initial_soc'] * capacity
-    pre = min(capacity, initial-phase_net*phase_s/7200)
-    remaining = np.empty_like(time)
-    remaining[0] = pre
-    for i, delta in enumerate(np.diff(time), 1):
-        remaining[i] = min(capacity, remaining[i-1]-net[i-1]*delta/3600)
-    post = min(capacity, remaining[-1]-phase_net*phase_s/7200)
-    soc = np.clip(remaining/capacity, 0, 1)
+    # Positive flow discharges the battery. On a full battery the regulator
+    # diverts excess generator output. Unserved loads are counted separately.
+    load_steps = np.r_[instruments + 80. + computer[0], load[:-1],
+                       instruments + 80. + computer[-1]]
+    hours = np.r_[phase_s / 2, np.diff(time), phase_s / 2] / 3600.
+    charge = initial
+    remaining = np.empty(len(hours))
+    shortfall = diverted = discharged = charged = 0.
+    for i, change in enumerate((load_steps - output) * hours):
+        target = charge - change
+        shortfall += max(0., -target)
+        diverted += max(0., target - capacity)
+        after = np.clip(target, 0., capacity)
+        discharged += max(0., charge - after)
+        charged += max(0., after - charge)
+        charge = remaining[i] = after
+    stored = remaining[:-1]
+    soc = stored / capacity
     voltage = 24. + 4.*soc
-    current = net/voltage
+    demand = load - output
+    battery_w = np.where(((stored >= capacity) & (demand < 0)) |
+                         ((stored <= 0) & (demand > 0)), 0., demand)
+    current = battery_w / voltage
     temp = ambient+5.+current**2*.08*(1-np.exp(-time/500))
-    series = dict(computer_w=computer, servo_w=servo, bus_load_w=hotel, generator_w=np.full_like(time,energy['generator_w']),
-                  battery_power_w=net, battery_used_wh=initial-np.clip(remaining,0,capacity),
-                  battery_left_wh=np.clip(remaining,0,capacity), soc=soc, current=current, voltage=voltage,
-                  temp_batt=temp)
-    return series, dict(battery_used_wh=float(initial-max(post,0)), battery_final_wh=float(max(post,0)),
-                        battery_shortfall_wh=float(max(0,-post,-min(remaining))),
-                        final_soc=float(max(post,0)/capacity), computer_energy_wh=float(computer[0]*(time[-1]+phase_s)/3600))
+    series = dict(computer_w=computer, sensor_w=np.full_like(load, sensors),
+                  servo_w=servo, bus_load_w=load, generator_w=np.full_like(load,output),
+                  bus_current=load/voltage, battery_power_w=battery_w,
+                  battery_used_wh=initial-stored, battery_left_wh=stored, soc=soc,
+                  current=current, voltage=voltage, temp_batt=temp)
+    return series, dict(battery_used_wh=float(discharged), battery_charged_wh=float(charged),
+                        battery_final_wh=float(charge), battery_shortfall_wh=float(shortfall),
+                        regulator_diverted_wh=float(diverted), final_soc=float(charge/capacity),
+                        generator_electric_wh=float(output * hours.sum()),
+                        bus_energy_wh=float(load_steps @ hours),
+                        sensor_power_w=float(sensors), sensor_energy_wh=float(sensors * hours.sum()),
+                        computer_energy_wh=float(computer[0]*hours.sum()))

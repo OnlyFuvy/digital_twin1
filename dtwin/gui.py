@@ -72,7 +72,7 @@ def create_dashboard(r, streams, report):
         (fuel_line, r['fuel_kg']), (power_line, r['power_kw']))]
     signal_axes = {}
     signals = list(DASHBOARD_SIGNALS)
-    if 'US_DOWN' not in streams and 'LIDAR_DOWN' in streams:
+    if 'RADAR_ALT' not in streams and 'LIDAR_DOWN' in streams:
         signals[2] = ('LIDAR_DOWN', 'Дальность до крон (архив)', 'м')
     for index, (sid, label, unit) in enumerate(signals):
         ax = fig.add_subplot(grid[1 + index // 2, 2 + index % 2])

@@ -29,7 +29,7 @@ def body_rates(euler,t):
 
 def front_lidar(pos,direction,r,c):
     max_range=200.
-    ranges=np.full(len(pos),max_range)
+    ranges=np.full(len(pos), np.nan)
     # Проверка пересечения луча с синтетической поверхностью с шагом 2,5 м.
     for distance in np.arange(2.5,max_range+.1,2.5):
         q=pos+direction*distance
@@ -37,7 +37,7 @@ def front_lidar(pos,direction,r,c):
         for ob in r['obstacles']:
             if ob['type'] in ('over','lateral'):
                 hit |= ((q[:,0]-ob['x_m'])**2+(q[:,1]-ob['y_m'])**2 < ob['radius_m']**2) & (q[:,2]<terrain(ob['x_m'],ob['y_m'])+ob['height_m'])
-        ranges=np.where(hit & (ranges==max_range),distance,ranges)
+        ranges=np.where(hit & np.isnan(ranges),distance,ranges)
     return ranges
 
 
@@ -89,7 +89,7 @@ def simulate_sensors(r,c,specs):
         elif sid in ('BARO1','BARO2'):
             values=101325*np.maximum(1-p[:,2]/44330,1e-5)**5.255+rng.normal(0,2.,len(t));units=['Pa']
         elif sid in ('MAG1','MAG2'):
-            field = magnetic_components(t, R, sample('current'), arm[1], c['environment'])
+            field = magnetic_components(t, R, sample('bus_current'), arm[1], c['environment'])
             values = field + rng.normal(0,.15,field.shape)
             units=['uT']*3
         elif sid=='US_DOWN':
@@ -101,7 +101,7 @@ def simulate_sensors(r,c,specs):
             values=(p[:,2]-terrain(p[:,0],p[:,1]))/np.maximum(R[:,2,2],.1)+rng.normal(0,.3,len(t))
             valid[values>1500]=2;units=['m']
         elif sid=='LIDAR_FRONT':
-            values=front_lidar(p,R[:,:,0],r,c);valid[values>=200]=2
+            values=front_lidar(p,R[:,:,0],r,c);valid[~np.isfinite(values)]=2
             values+=rng.normal(0,.05,len(t));units=['m']
         elif sid=='RPM':values=sample('engine_rpm')+rng.normal(0,8,len(t));units=['rpm']
         elif sid=='PWR':values=np.column_stack((sample('power_kw')*1000,sample('voltage'),sample('current')));units=['W','V','A']
